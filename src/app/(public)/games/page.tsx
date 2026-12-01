@@ -3,10 +3,12 @@ import Link from "next/link";
 import {
   ArrowRight,
   BookOpen,
-  Database,
   EyeOff,
   Lock,
+  ScanSearch,
+  User,
   Users,
+  UserSearch,
 } from "lucide-react";
 
 export const metadata: Metadata = {
@@ -50,7 +52,9 @@ export default function GamesPage() {
                 read clues in chat, and guess who you are before your lives run
                 out.
               </p>
+            </div>
 
+            <div className="p-5 pt-0 space-y-3">
               <div className="flex flex-wrap items-center gap-2 text-[10px] uppercase tracking-wider text-[var(--muted-foreground)]">
                 <span className="inline-flex items-center gap-1 px-2 py-0.5 border border-[var(--border)] bg-[var(--background)]">
                   <Users className="h-3 w-3 text-[var(--primary)]" />
@@ -63,14 +67,12 @@ export default function GamesPage() {
                   ROOMS
                 </span>
               </div>
-            </div>
 
-            <div className="p-5 pt-0 space-y-3">
               <Link
                 href="/guess-who-am-i"
                 className="w-full h-10 px-4 inline-flex items-center justify-center gap-2 bg-[var(--primary)] text-[var(--primary-foreground)] font-semibold text-xs uppercase tracking-[0.18em] border border-[var(--primary)] hover:opacity-90 transition-opacity"
               >
-                PLAY NOW
+                PLAY
                 <ArrowRight className="h-4 w-4" />
               </Link>
 
@@ -82,13 +84,100 @@ export default function GamesPage() {
                   <BookOpen className="h-3 w-3" />
                   HOW TO PLAY
                 </Link>
-                <Link
-                  href="/operators"
-                  className="inline-flex items-center gap-1 hover:text-[var(--primary)] transition-colors"
-                >
-                  <Database className="h-3 w-3" />
-                  OPERATORS
-                </Link>
+              </div>
+            </div>
+          </article>
+
+          {/* ZOOM OUT */}
+          <article className="border border-[var(--primary)]/60 bg-[var(--card)] flex flex-col justify-between shadow-xl">
+            <div className="p-5 space-y-4">
+              <div className="border border-[var(--border)] bg-[var(--background)] p-3.5 flex items-center gap-3">
+                <div className="h-12 w-12 shrink-0 border border-dashed border-[var(--primary)]/50 bg-[var(--primary)]/5 flex flex-col items-center justify-center">
+                  <ScanSearch className="h-5 w-5 text-[var(--primary)]" />
+                </div>
+                <h2 className="text-base font-bold tracking-wider truncate">
+                  ZOOM OUT
+                </h2>
+              </div>
+
+              <p className="text-xs text-[var(--muted-foreground)] leading-relaxed">
+                Guess the Operator from zoomed-in E1 and E2 full artwork. Zoom
+                out for extra clues — play Daily or Endless with no login
+                required.
+              </p>
+            </div>
+
+            <div className="p-5 pt-0 space-y-3">
+              <div className="flex flex-wrap items-center gap-2 text-[10px] uppercase tracking-wider text-[var(--muted-foreground)]">
+                <span className="inline-flex items-center gap-1 px-2 py-0.5 border border-[var(--border)] bg-[var(--background)]">
+                  <User className="h-3 w-3 text-[var(--primary)]" />
+                  SOLO
+                </span>
+                <span className="px-2 py-0.5 border border-[var(--border)] bg-[var(--background)]">
+                  NO LOGIN
+                </span>
+                <span className="px-2 py-0.5 border border-[var(--border)] bg-[var(--background)]">
+                  E1 &amp; E2 ART
+                </span>
+              </div>
+
+              <Link
+                href="/zoom-out"
+                className="w-full h-10 px-4 inline-flex items-center justify-center gap-2 bg-[var(--primary)] text-[var(--primary-foreground)] font-semibold text-xs uppercase tracking-[0.18em] border border-[var(--primary)] hover:opacity-90 transition-opacity"
+              >
+                PLAY
+                <ArrowRight className="h-4 w-4" />
+              </Link>
+
+              <div className="flex items-center justify-between pt-2 border-t border-[var(--border)] text-[10px] uppercase tracking-wider text-[var(--muted-foreground)]">
+                <span>DAILY + ENDLESS</span>
+              </div>
+            </div>
+          </article>
+
+          {/* WHO'S THAT OPERATOR? */}
+          <article className="border border-[var(--primary)]/60 bg-[var(--card)] flex flex-col justify-between shadow-xl">
+            <div className="p-5 space-y-4">
+              <div className="border border-[var(--border)] bg-[var(--background)] p-3.5 flex items-center gap-3">
+                <div className="h-12 w-12 shrink-0 border border-dashed border-[var(--primary)]/50 bg-[var(--primary)]/5 flex flex-col items-center justify-center">
+                  <UserSearch className="h-5 w-5 text-[var(--primary)]" />
+                </div>
+                <h2 className="text-base font-bold tracking-wider truncate">
+                  WHO&apos;S THAT OPERATOR?
+                </h2>
+              </div>
+
+              <p className="text-xs text-[var(--muted-foreground)] leading-relaxed">
+                Guess the Operator from a single-color E1 or E2 silhouette.
+                Unlock hints if you get stuck — play Daily or Endless with no
+                login required.
+              </p>
+            </div>
+
+            <div className="p-5 pt-0 space-y-3">
+              <div className="flex flex-wrap items-center gap-2 text-[10px] uppercase tracking-wider text-[var(--muted-foreground)]">
+                <span className="inline-flex items-center gap-1 px-2 py-0.5 border border-[var(--border)] bg-[var(--background)]">
+                  <User className="h-3 w-3 text-[var(--primary)]" />
+                  SOLO
+                </span>
+                <span className="px-2 py-0.5 border border-[var(--border)] bg-[var(--background)]">
+                  NO LOGIN
+                </span>
+                <span className="px-2 py-0.5 border border-[var(--border)] bg-[var(--background)]">
+                  SILHOUETTE
+                </span>
+              </div>
+
+              <Link
+                href="/whos-that-operator"
+                className="w-full h-10 px-4 inline-flex items-center justify-center gap-2 bg-[var(--primary)] text-[var(--primary-foreground)] font-semibold text-xs uppercase tracking-[0.18em] border border-[var(--primary)] hover:opacity-90 transition-opacity"
+              >
+                PLAY
+                <ArrowRight className="h-4 w-4" />
+              </Link>
+
+              <div className="flex items-center justify-between pt-2 border-t border-[var(--border)] text-[10px] uppercase tracking-wider text-[var(--muted-foreground)]">
+                <span>DAILY + ENDLESS</span>
               </div>
             </div>
           </article>

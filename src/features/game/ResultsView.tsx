@@ -64,7 +64,7 @@ export function ResultsView({
         </div>
 
         <div className="flex flex-col sm:flex-row flex-wrap items-stretch sm:items-center gap-2 w-full md:w-auto">
-          {isSpectator ? (
+          {isSpectator && !isHost ? (
             <Button
               variant="primary"
               size="lg"

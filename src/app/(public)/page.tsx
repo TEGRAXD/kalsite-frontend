@@ -48,11 +48,6 @@ export default function HomePage() {
           </Link>
         </div>
       </section>
-
-      <footer className="border-t border-[var(--border)] py-5 px-4 text-[11px] text-[var(--muted-foreground)] text-center">
-        Unofficial Arknights fan site. Characters belong to Hypergryph / Yostar
-        / Gryphline.
-      </footer>
     </div>
   );
 }

@@ -27,10 +27,16 @@ export function TopBar() {
   const gamesActive =
     pathname === "/games" ||
     pathname.startsWith("/games/") ||
-    pathname.startsWith("/guess-who-am-i");
+    pathname.startsWith("/guess-who-am-i") ||
+    pathname.startsWith("/zoom-out") ||
+    pathname.startsWith("/whos-that-operator");
+  const operatorsActive =
+    pathname === "/operators" || pathname.startsWith("/operators/");
   const adminActive =
     pathname === "/admin" || pathname.startsWith("/admin/");
-  const isSuperAdmin = user?.roleId === "super-administrator";
+  const isAdmin =
+    user?.roleId === "administrator" ||
+    user?.roleId === "super-administrator";
 
   return (
     <header className="sticky top-0 z-40 h-14 border-b border-[var(--border)] bg-[var(--background)]/90 backdrop-blur">
@@ -62,7 +68,17 @@ export function TopBar() {
             GAMES
           </Link>
 
-          {isSuperAdmin && (
+          <Link
+            href="/operators"
+            className={`px-2.5 sm:px-3 py-1.5 text-xs tracking-wider border transition-colors shrink-0 ${operatorsActive
+                ? "border-[var(--primary)] bg-[var(--primary)]/10 text-[var(--primary)]"
+                : "border-transparent text-[var(--muted-foreground)] hover:text-[var(--foreground)]"
+              }`}
+          >
+            OPERATORS
+          </Link>
+
+          {isAdmin && (
             <Link
               href="/admin"
               className={`inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 text-xs tracking-wider border transition-colors shrink-0 ${adminActive

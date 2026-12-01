@@ -1,4 +1,6 @@
 export const SYSTEM_NAME = process.env.NEXT_PUBLIC_SYSTEM_NAME || "ZOOT";
+export const CREATOR_NAME = process.env.NEXT_PUBLIC_CREATOR_NAME || "Kal'site";
+export const CREATOR_URL = process.env.NEXT_PUBLIC_CREATOR_URL || "#";
 
 const PUBLIC_API_URL = (
   process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000"

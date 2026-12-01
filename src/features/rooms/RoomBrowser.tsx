@@ -311,6 +311,11 @@ export function RoomBrowser() {
                       <Users className="h-3.5 w-3.5 text-[var(--primary)]" />
                       <span className="tabular-nums">
                         {room.playerCount} / {room.maxPlayers} PLAYERS
+                        {(room.spectatorCount ?? 0) > 0 && (
+                          <span className="text-amber-400/90 ml-1">
+                            · {room.spectatorCount} SPEC
+                          </span>
+                        )}
                       </span>
                     </div>
                     <div className="flex items-center gap-1.5">
@@ -356,7 +361,9 @@ export function RoomBrowser() {
                     ? "CONNECTING..."
                     : room.status === "playing"
                       ? "SPECTATE / REJOIN"
-                      : "JOIN ROOM"}
+                      : room.playerCount >= room.maxPlayers
+                        ? "JOIN AS SPECTATOR"
+                        : "JOIN ROOM"}
                   <ArrowRight className="h-3.5 w-3.5" />
                 </Button>
               </div>

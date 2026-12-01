@@ -45,6 +45,7 @@ export function ClueChatPanel({
 }: ClueChatPanelProps) {
   const [inputText, setInputText] = useState("");
   const [spectatorText, setSpectatorText] = useState("");
+  const [reactionCooldown, setReactionCooldown] = useState(0);
   const feedEndRef = useRef<HTMLDivElement>(null);
   const spectatorEndRef = useRef<HTMLDivElement>(null);
 
@@ -54,15 +55,35 @@ export function ClueChatPanel({
   const askedQ = gameState.questionsAskedThisTurn;
   const canSend = !isSpectator && (!isMyTurn || askedQ < maxQ);
 
+  const latestFeedId = gameState.feed[gameState.feed.length - 1]?.id ?? null;
+  const latestSpectatorFeedId =
+    gameState.spectatorFeed[gameState.spectatorFeed.length - 1]?.id ?? null;
+
   useEffect(() => {
     feedEndRef.current?.scrollIntoView({ behavior: "smooth" });
-  }, [gameState.feed.length]);
+  }, [latestFeedId]);
 
   useEffect(() => {
     if (isSpectator) {
       spectatorEndRef.current?.scrollIntoView({ behavior: "smooth" });
     }
-  }, [isSpectator, gameState.spectatorFeed.length]);
+  }, [isSpectator, latestSpectatorFeedId]);
+
+  useEffect(() => {
+    if (reactionCooldown <= 0) return;
+    const timer = setTimeout(() => {
+      setReactionCooldown((prev) => Math.max(0, prev - 1));
+    }, 1000);
+    return () => clearTimeout(timer);
+  }, [reactionCooldown]);
+
+  function handleReactionClick(
+    id: "warm" | "cold" | "close" | "yes" | "no" | "thinking",
+  ) {
+    if (reactionCooldown > 0) return;
+    onSendReaction(id);
+    setReactionCooldown(3);
+  }
 
   function handlePlayerSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -130,6 +151,7 @@ export function ClueChatPanel({
                   <button
                     key={ans}
                     type="button"
+                    disabled={myAnswer?.value === ans}
                     onClick={() => onAnswerQuestion(activeQ.id, ans)}
                     className={`flex-1 h-9 sm:h-7 text-[10px] font-bold uppercase tracking-wider border transition-colors ${
                       myAnswer?.value === ans
@@ -226,15 +248,18 @@ export function ClueChatPanel({
           <>
             {!isMyTurn && (
               <div className="px-3 py-2 border-t border-[var(--border)] bg-[var(--background)]/60 flex items-center flex-wrap gap-1.5">
-                <span className="text-[10px] text-[var(--muted-foreground)] mr-0.5">
-                  REACT:
+                <span className="text-[10px] text-[var(--muted-foreground)] mr-0.5 tabular-nums">
+                  {reactionCooldown > 0
+                    ? `REACT (${reactionCooldown}s):`
+                    : "REACT:"}
                 </span>
                 {REACTIONS.map((r) => (
                   <button
                     key={r.id}
                     type="button"
-                    onClick={() => onSendReaction(r.id)}
-                    className="px-2.5 py-1 sm:px-2 sm:py-0.5 text-[10px] border border-[var(--border)] bg-[var(--card)] hover:border-[var(--primary)] hover:text-[var(--primary)]"
+                    disabled={reactionCooldown > 0}
+                    onClick={() => handleReactionClick(r.id)}
+                    className="px-2.5 py-1 sm:px-2 sm:py-0.5 text-[10px] border border-[var(--border)] bg-[var(--card)] hover:border-[var(--primary)] hover:text-[var(--primary)] disabled:opacity-45"
                   >
                     [{r.label}]
                   </button>

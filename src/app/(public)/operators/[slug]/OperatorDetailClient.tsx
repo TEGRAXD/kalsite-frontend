@@ -293,11 +293,36 @@ export function OperatorDetailClient({
           {[
             { label: "CLASS", value: op.operatorClass },
             { label: "BRANCH", value: op.branch },
+            { label: "POSITION", value: op.position || "—" },
             { label: "RARITY", value: `${op.rarity}★` },
-            { label: "CN NAME", value: op.cnName },
+            {
+              label: "DP COST",
+              value:
+                op.dpCost !== null && op.dpCost !== undefined
+                  ? String(op.dpCost)
+                  : "—",
+            },
+            {
+              label: "BLOCK",
+              value:
+                op.blockCount !== null && op.blockCount !== undefined
+                  ? String(op.blockCount)
+                  : "—",
+            },
             { label: "GENDER", value: op.gender || "—" },
             { label: "RACE", value: op.race || "—" },
+            { label: "INFECTION", value: op.infectionStatus || "—" },
+            { label: "BIRTHPLACE", value: op.birthplace || "—" },
+            {
+              label: "HEIGHT",
+              value:
+                op.height !== null && op.height !== undefined
+                  ? `${op.height} cm`
+                  : "—",
+            },
             { label: "FACTION", value: op.faction || "—" },
+            { label: "ILLUSTRATOR", value: op.illustrator || "—" },
+            { label: "CN NAME", value: op.cnName },
           ].map((attr) => (
             <div
               key={attr.label}
@@ -306,10 +331,30 @@ export function OperatorDetailClient({
               <dt className="text-[10px] uppercase tracking-widest text-[var(--muted-foreground)]">
                 {attr.label}
               </dt>
-              <dd className="text-xs font-semibold mt-1">{attr.value}</dd>
+              <dd className="text-xs font-semibold mt-1 break-words">
+                {attr.value}
+              </dd>
             </div>
           ))}
         </dl>
+
+        {op.tags && op.tags.length > 0 && (
+          <div className="pt-1 space-y-2">
+            <div className="text-[10px] uppercase tracking-widest text-[var(--muted-foreground)]">
+              TAGS
+            </div>
+            <div className="flex flex-wrap gap-1.5">
+              {op.tags.map((tag) => (
+                <span
+                  key={tag}
+                  className="px-2.5 py-1 text-[11px] font-medium border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)]"
+                >
+                  {tag}
+                </span>
+              ))}
+            </div>
+          </div>
+        )}
       </article>
 
       {isAdmin && editing && (

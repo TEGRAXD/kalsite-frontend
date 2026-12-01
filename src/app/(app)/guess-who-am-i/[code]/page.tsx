@@ -503,6 +503,7 @@ export default function GuessWhoAmIRoomPage() {
       starting={starting}
       onToggleReady={(ready) => wsClient.send("room:ready", { ready })}
       onSelectColor={(color) => wsClient.send("room:color", { color })}
+      onSwitchRole={(role) => wsClient.send("room:role", { role })}
       onUpdateSettings={handleUpdateSettings}
       onStartGame={handleStartGame}
       onLeaveRoom={handleLeaveRoom}

@@ -27,11 +27,21 @@ export interface Operator {
   rarity: number;
   operatorClass: string;
   branch: string;
+  position?: string | null;
+  tags?: string[] | null;
+  dpCost?: number | null;
+  blockCount?: number | null;
   faction?: string | null;
   factionLogoUrl?: string | null;
   gender?: string | null;
   race?: string | null;
+  infectionStatus?: string | null;
+  birthplace?: string | null;
+  height?: number | null;
+  illustrator?: string | null;
   imageUrl: string;
+  e1ImageUrl?: string | null;
+  e2ImageUrl?: string | null;
   releaseOrder?: number | null;
   isEnabled?: boolean;
 }
@@ -45,10 +55,18 @@ export interface PublicOperatorCard {
   rarity: number;
   operatorClass: string;
   branch: string;
+  position?: string | null;
+  tags?: string[] | null;
+  dpCost?: number | null;
+  blockCount?: number | null;
   faction?: string | null;
   factionLogoUrl?: string | null;
   gender?: string | null;
   race?: string | null;
+  infectionStatus?: string | null;
+  birthplace?: string | null;
+  height?: number | null;
+  illustrator?: string | null;
   imageUrl: string;
 }
 
@@ -109,6 +127,8 @@ export interface RoomSummary {
   hasPassword: boolean;
   playerCount: number;
   maxPlayers: number;
+  spectatorCount?: number;
+  maxSpectators?: number;
   settings: RoomSettings;
   createdAt: string;
 }

@@ -13,6 +13,7 @@ import {
   Play,
   Send,
   SlidersHorizontal,
+  UserCheck,
   Wifi,
   WifiOff,
   X,
@@ -46,6 +47,7 @@ interface LobbyViewProps {
   starting: boolean;
   onToggleReady: (ready: boolean) => void;
   onSelectColor: (color: string) => void;
+  onSwitchRole: (role: "player" | "spectator") => void;
   onUpdateSettings: (payload: RoomSettingsUpdatePayload) => Promise<void>;
   onStartGame: (force?: boolean) => void;
   onLeaveRoom: () => void;
@@ -60,6 +62,7 @@ export function LobbyView({
   starting,
   onToggleReady,
   onSelectColor,
+  onSwitchRole,
   onUpdateSettings,
   onStartGame,
   onLeaveRoom,
@@ -69,6 +72,9 @@ export function LobbyView({
   const [copied, setCopied] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const [copiedPassword, setCopiedPassword] = useState(false);
+  const [rosterTab, setRosterTab] = useState<"players" | "spectators">(
+    "players",
+  );
 
   // Host inline settings editor state
   const [editingSettings, setEditingSettings] = useState(false);
@@ -145,7 +151,7 @@ export function LobbyView({
       await onUpdateSettings({
         name: trimmedName,
         password: editPassword,
-        maxPlayers: Math.max(editMaxPlayers, room.members.length),
+        maxPlayers: Math.max(editMaxPlayers, playerMembers.length),
         lives: editLives,
         turnTimerSeconds: editTurnTimer ? Number(editTurnTimer) : null,
         allowPass: editAllowPass,
@@ -161,17 +167,24 @@ export function LobbyView({
     }
   }
 
+  const playerMembers = room.members.filter((m) => m.role !== "spectator");
+  const spectatorMembers = room.members.filter((m) => m.role === "spectator");
+  const maxSpectators = room.maxSpectators ?? 10;
+
   const isHost = room.hostUserId === currentUser.id;
   const selfMember = room.members.find((m) => m.userId === currentUser.id);
+  const selfIsSpectator = selfMember?.role === "spectator";
   const memberColorById = new Map(room.members.map((m) => [m.userId, m.color]));
   const colorOwnerByHex = new Map(
-    room.members.map((m) => [m.color.toLowerCase(), m]),
+    playerMembers.map((m) => [m.color.toLowerCase(), m]),
   );
-  const nonHostPlayers = room.members.filter(
-    (m) => m.userId !== room.hostUserId && m.role !== "spectator",
+  const nonHostPlayers = playerMembers.filter(
+    (m) => m.userId !== room.hostUserId,
   );
   const allOthersReady = nonHostPlayers.every((m) => m.isReady);
-  const canStart = isHost && room.members.length >= 2 && allOthersReady;
+  const canStart = isHost && playerMembers.length >= 2 && allOthersReady;
+  const canSwitchToPlayer = playerMembers.length < room.maxPlayers;
+  const canSwitchToSpectator = spectatorMembers.length < maxSpectators;
 
   function copyCode() {
     if (typeof navigator !== "undefined") {
@@ -290,68 +303,184 @@ export function LobbyView({
         {/* MEMBERS + CONTROLS */}
         <div className="lg:col-span-7 space-y-4">
           <div className="border border-[var(--border)] bg-[var(--card)] p-5 space-y-4">
-            <div className="flex items-center justify-between border-b border-[var(--border)] pb-3 text-xs">
-              <span className="font-bold uppercase tracking-wider">
-                SQUAD ROSTER ({room.members.length} / {room.maxPlayers})
-              </span>
-              <span className="text-[var(--muted-foreground)]">
-                MIN 2 PLAYERS TO LAUNCH
-              </span>
-            </div>
+            {/* ROSTER TABS + ROLE SWITCH */}
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border)] pb-3 text-xs">
+              <div className="flex items-center gap-1.5">
+                <button
+                  type="button"
+                  onClick={() => setRosterTab("players")}
+                  className={`px-2.5 py-1 text-[11px] font-bold uppercase tracking-wider border transition-colors ${
+                    rosterTab === "players"
+                      ? "border-[var(--primary)] bg-[var(--primary)]/15 text-[var(--primary)]"
+                      : "border-[var(--border)] text-[var(--muted-foreground)] hover:text-[var(--foreground)]"
+                  }`}
+                >
+                  PLAYERS ({playerMembers.length} / {room.maxPlayers})
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setRosterTab("spectators")}
+                  className={`inline-flex items-center gap-1.5 px-2.5 py-1 text-[11px] font-bold uppercase tracking-wider border transition-colors ${
+                    rosterTab === "spectators"
+                      ? "border-amber-500/60 bg-amber-500/15 text-amber-400"
+                      : "border-[var(--border)] text-[var(--muted-foreground)] hover:text-[var(--foreground)]"
+                  }`}
+                >
+                  <Eye className="h-3 w-3" />
+                  SPECTATORS ({spectatorMembers.length} / {maxSpectators})
+                </button>
+              </div>
 
-            <div className="space-y-2">
-              {room.members.map((member) => {
-                const memberIsHost = member.userId === room.hostUserId;
-                const isSelf = member.userId === currentUser.id;
-                return (
-                  <div
-                    key={member.userId}
-                    className={`border px-3.5 py-2.5 flex items-center justify-between gap-3 text-xs ${isSelf
-                        ? "border-[var(--primary)]/50 bg-[var(--primary)]/5"
-                        : "border-[var(--border)] bg-[var(--background)]/60"
-                      }`}
+              {selfMember && (
+                selfIsSpectator ? (
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    disabled={!canSwitchToPlayer}
+                    onClick={() => {
+                      onSwitchRole("player");
+                      setRosterTab("players");
+                    }}
+                    title={
+                      canSwitchToPlayer
+                        ? "Move to the player side"
+                        : "Player slots are full"
+                    }
                   >
-                    <div className="flex items-center gap-2.5 min-w-0">
-                      <span
-                        className={`h-2 w-2 rounded-full shrink-0 ${member.isOnline ? "bg-emerald-400" : "bg-slate-500"
-                          }`}
-                        title={member.isOnline ? "Online" : "Offline"}
-                      />
-                      <span
-                        className="font-semibold truncate"
-                        style={{ color: member.color }}
-                      >
-                        {member.globalName || member.username}
-                      </span>
-                      {isSelf && (
-                        <span className="text-[10px] px-1.5 py-0.5 border border-[var(--primary)]/40 text-[var(--primary)]">
-                          YOU
-                        </span>
-                      )}
-                      {memberIsHost && (
-                        <span className="inline-flex items-center gap-1 text-[10px] px-1.5 py-0.5 border border-amber-500/40 text-amber-400 bg-amber-500/10">
-                          <Crown className="h-3 w-3" /> HOST
-                        </span>
-                      )}
-                    </div>
-
-                    <div className="shrink-0">
-                      {member.isReady || memberIsHost ? (
-                        <span className="inline-flex items-center gap-1 text-[11px] text-emerald-400 uppercase tracking-wider">
-                          <CheckCircle2 className="h-3.5 w-3.5" /> READY
-                        </span>
-                      ) : (
-                        <span className="inline-flex items-center gap-1 text-[11px] text-[var(--muted-foreground)] uppercase tracking-wider">
-                          <Circle className="h-3.5 w-3.5" /> WAITING
-                        </span>
-                      )}
-                    </div>
-                  </div>
-                );
-              })}
+                    <UserCheck className="h-3.5 w-3.5" />
+                    {canSwitchToPlayer ? "JOIN AS PLAYER" : "PLAYERS FULL"}
+                  </Button>
+                ) : (
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="sm"
+                    disabled={!canSwitchToSpectator}
+                    onClick={() => {
+                      onSwitchRole("spectator");
+                      setRosterTab("spectators");
+                    }}
+                    title={
+                      canSwitchToSpectator
+                        ? "Move to the spectator side"
+                        : "Spectator slots are full"
+                    }
+                  >
+                    <Eye className="h-3.5 w-3.5" />
+                    SPECTATE
+                  </Button>
+                )
+              )}
             </div>
 
-            {selfMember && (
+            {rosterTab === "players" ? (
+              <div className="space-y-2">
+                {playerMembers.length === 0 ? (
+                  <p className="py-4 text-center text-xs text-[var(--muted-foreground)]">
+                    No players yet. Switch from Spectator to join as a player.
+                  </p>
+                ) : (
+                  playerMembers.map((member) => {
+                    const memberIsHost = member.userId === room.hostUserId;
+                    const isSelf = member.userId === currentUser.id;
+                    return (
+                      <div
+                        key={member.userId}
+                        className={`border px-3.5 py-2.5 flex items-center justify-between gap-3 text-xs ${isSelf
+                            ? "border-[var(--primary)]/50 bg-[var(--primary)]/5"
+                            : "border-[var(--border)] bg-[var(--background)]/60"
+                          }`}
+                      >
+                        <div className="flex items-center gap-2.5 min-w-0">
+                          <span
+                            className={`h-2 w-2 rounded-full shrink-0 ${member.isOnline ? "bg-emerald-400" : "bg-slate-500"
+                              }`}
+                            title={member.isOnline ? "Online" : "Offline"}
+                          />
+                          <span
+                            className="font-semibold truncate"
+                            style={{ color: member.color }}
+                          >
+                            {member.globalName || member.username}
+                          </span>
+                          {isSelf && (
+                            <span className="text-[10px] px-1.5 py-0.5 border border-[var(--primary)]/40 text-[var(--primary)]">
+                              YOU
+                            </span>
+                          )}
+                          {memberIsHost && (
+                            <span className="inline-flex items-center gap-1 text-[10px] px-1.5 py-0.5 border border-amber-500/40 text-amber-400 bg-amber-500/10">
+                              <Crown className="h-3 w-3" /> HOST
+                            </span>
+                          )}
+                        </div>
+
+                        <div className="shrink-0">
+                          {member.isReady || memberIsHost ? (
+                            <span className="inline-flex items-center gap-1 text-[11px] text-emerald-400 uppercase tracking-wider">
+                              <CheckCircle2 className="h-3.5 w-3.5" /> READY
+                            </span>
+                          ) : (
+                            <span className="inline-flex items-center gap-1 text-[11px] text-[var(--muted-foreground)] uppercase tracking-wider">
+                              <Circle className="h-3.5 w-3.5" /> WAITING
+                            </span>
+                          )}
+                        </div>
+                      </div>
+                    );
+                  })
+                )}
+              </div>
+            ) : (
+              <div className="space-y-2">
+                {spectatorMembers.length === 0 ? (
+                  <p className="py-4 text-center text-xs text-[var(--muted-foreground)]">
+                    No spectators in this room yet.
+                  </p>
+                ) : (
+                  spectatorMembers.map((member) => {
+                    const memberIsHost = member.userId === room.hostUserId;
+                    const isSelf = member.userId === currentUser.id;
+                    return (
+                      <div
+                        key={member.userId}
+                        className={`border px-3.5 py-2.5 flex items-center justify-between gap-3 text-xs ${isSelf
+                            ? "border-amber-500/50 bg-amber-500/5"
+                            : "border-[var(--border)] bg-[var(--background)]/60"
+                          }`}
+                      >
+                        <div className="flex items-center gap-2.5 min-w-0">
+                          <span
+                            className={`h-2 w-2 rounded-full shrink-0 ${member.isOnline ? "bg-emerald-400" : "bg-slate-500"
+                              }`}
+                            title={member.isOnline ? "Online" : "Offline"}
+                          />
+                          <span className="font-semibold truncate text-[var(--foreground)]">
+                            {member.globalName || member.username}
+                          </span>
+                          {isSelf && (
+                            <span className="text-[10px] px-1.5 py-0.5 border border-amber-500/40 text-amber-400">
+                              YOU
+                            </span>
+                          )}
+                          {memberIsHost && (
+                            <span className="inline-flex items-center gap-1 text-[10px] px-1.5 py-0.5 border border-amber-500/40 text-amber-400 bg-amber-500/10">
+                              <Crown className="h-3 w-3" /> HOST
+                            </span>
+                          )}
+                        </div>
+                        <span className="inline-flex items-center gap-1 text-[10px] text-amber-400 uppercase tracking-wider shrink-0">
+                          <Eye className="h-3 w-3" /> SPECTATOR
+                        </span>
+                      </div>
+                    );
+                  })
+                )}
+              </div>
+            )}
+
+            {selfMember && !selfIsSpectator && (
               <div className="pt-3 border-t border-[var(--border)] flex flex-wrap items-center justify-between gap-2">
                 <span className="text-[10px] uppercase tracking-wider text-[var(--muted-foreground)]">
                   YOUR COLOR
@@ -402,7 +531,7 @@ export function LobbyView({
             )}
 
             <div className="pt-3 border-t border-[var(--border)] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-              {!isHost && selfMember && (
+              {!isHost && selfMember && !selfIsSpectator && (
                 <Button
                   variant={selfMember.isReady ? "outline" : "primary"}
                   className="w-full sm:w-auto"
@@ -415,11 +544,13 @@ export function LobbyView({
               {isHost ? (
                 <div className="flex flex-col sm:flex-row sm:items-start justify-between w-full gap-3">
                   <p className="text-[11px] text-[var(--muted-foreground)] sm:pt-2">
-                    {room.members.length < 2
-                      ? "Share the room code with at least 1 other player to start."
+                    {playerMembers.length < 2
+                      ? "Need at least 2 players on the player side to start."
                       : !allOthersReady
                         ? "Waiting for all players to ready."
-                        : "All players ready. Start whenever you're set."}
+                        : selfIsSpectator
+                          ? "All players ready. You will spectate this match."
+                          : "All players ready. Start whenever you're set."}
                   </p>
                   <div className="flex flex-col gap-2 w-full sm:w-auto shrink-0">
                     <Button
@@ -435,13 +566,18 @@ export function LobbyView({
                       variant="outline"
                       size="sm"
                       className="w-full sm:w-auto"
-                      disabled={room.members.length < 2 || starting}
+                      disabled={playerMembers.length < 2 || starting}
                       onClick={() => onStartGame(true)}
                     >
                       FORCE START MATCH
                     </Button>
                   </div>
                 </div>
+              ) : selfIsSpectator ? (
+                <p className="text-[11px] text-amber-400/90">
+                  You are spectating. You&apos;ll watch with private spectator
+                  chat once the match starts.
+                </p>
               ) : (
                 <p className="text-[11px] text-[var(--muted-foreground)]">
                   Waiting for host to launch the operation...
@@ -543,9 +679,9 @@ export function LobbyView({
                     </label>
                     <input
                       type="range"
-                      min={Math.max(2, room.members.length)}
+                      min={Math.max(2, playerMembers.length)}
                       max={10}
-                      value={Math.max(editMaxPlayers, room.members.length)}
+                      value={Math.max(editMaxPlayers, playerMembers.length)}
                       onChange={(e) => setEditMaxPlayers(Number(e.target.value))}
                       className="w-full accent-[var(--primary)]"
                     />

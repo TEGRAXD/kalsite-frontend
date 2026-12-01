@@ -237,9 +237,11 @@ export function GameTable({
   const [cardVisibilityOverrides, setCardVisibilityOverrides] = useState<
     Record<string, boolean>
   >({});
+  const [showSpectatorsList, setShowSpectatorsList] = useState(false);
   const [seenFeedCount, setSeenFeedCount] = useState(
     gameState.feed.length + gameState.spectatorFeed.length,
   );
+  const spectators = roomMembers.filter((m) => m.role === "spectator");
 
   useEffect(() => {
     // Reset per-card overrides when a new match starts so streamer mode stays safe
@@ -323,6 +325,12 @@ export function GameTable({
 
   const selfSolved = Boolean(selfPlayer?.guessedAt);
   const selfEliminated = Boolean(selfPlayer?.eliminatedAt);
+  const remainingPlayersCount = gameState.players.filter(
+    (p) => !p.guessedAt && !p.eliminatedAt,
+  ).length;
+  const isLastRemainingPlayer = isMyTurn && remainingPlayersCount <= 1;
+  const canPassThisTurn =
+    isMyTurn && (!isLastRemainingPlayer || gameState.questionsAskedThisTurn > 0);
 
   const hasPendingQuestion = Boolean(
     gameState.activeQuestion &&
@@ -370,11 +378,60 @@ export function GameTable({
           )}
         </div>
 
-        <Button variant="ghost" size="sm" onClick={onLeave}>
-          <LogOut className="h-3.5 w-3.5" />
-          <span className="hidden sm:inline">LEAVE</span>
-        </Button>
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={() => setShowSpectatorsList((prev) => !prev)}
+            className={`h-8 px-2.5 inline-flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-wider border transition-colors ${
+              showSpectatorsList
+                ? "border-amber-500/60 bg-amber-500/15 text-amber-400"
+                : "border-[var(--border)] bg-[var(--background)] text-[var(--muted-foreground)] hover:border-amber-500/40 hover:text-[var(--foreground)]"
+            }`}
+            title="Toggle spectator list"
+          >
+            <Eye className="h-3.5 w-3.5" />
+            <span className="hidden sm:inline">SPECTATORS</span>
+            <span className="tabular-nums">({spectators.length})</span>
+          </button>
+
+          <Button variant="ghost" size="sm" onClick={onLeave}>
+            <LogOut className="h-3.5 w-3.5" />
+            <span className="hidden sm:inline">LEAVE</span>
+          </Button>
+        </div>
       </div>
+
+      {/* OPTIONAL COLLAPSIBLE SPECTATORS LIST */}
+      {showSpectatorsList && (
+        <div className="border border-amber-500/35 bg-[var(--card)] px-3.5 py-2.5 flex flex-wrap items-center gap-2 text-xs">
+          <span className="text-[10px] font-bold uppercase tracking-wider text-amber-400 inline-flex items-center gap-1.5 mr-1">
+            <Eye className="h-3.5 w-3.5" />
+            SPECTATORS ({spectators.length}):
+          </span>
+          {spectators.length === 0 ? (
+            <span className="text-[11px] text-[var(--muted-foreground)]">
+              No spectators right now.
+            </span>
+          ) : (
+            spectators.map((spec) => (
+              <span
+                key={spec.userId}
+                className="inline-flex items-center gap-1.5 px-2 py-0.5 border border-[var(--border)] bg-[var(--background)] text-[11px]"
+              >
+                <span
+                  className={`h-1.5 w-1.5 rounded-full ${
+                    spec.isOnline ? "bg-emerald-400" : "bg-slate-500"
+                  }`}
+                />
+                <span>{spec.globalName || spec.username}</span>
+                {spec.userId === currentUserId && (
+                  <span className="text-[9px] text-amber-400">(YOU)</span>
+                )}
+              </span>
+            ))
+          )}
+        </div>
+      )}
 
       {/* MOBILE TABLE / CHAT SWITCHER */}
       <div className="lg:hidden grid grid-cols-2 border border-[var(--border)] bg-[var(--card)]">
@@ -630,7 +687,13 @@ export function GameTable({
                         variant="outline"
                         size="md"
                         className="flex-1 sm:flex-none h-10 sm:h-9"
-                        disabled={!isMyTurn}
+                        disabled={!canPassThisTurn}
+                        title={
+                          isLastRemainingPlayer &&
+                          gameState.questionsAskedThisTurn === 0
+                            ? "Ask a question first before passing as the last player remaining"
+                            : "Pass your turn"
+                        }
                         onClick={onPass}
                       >
                         <SkipForward className="h-3.5 w-3.5" />
