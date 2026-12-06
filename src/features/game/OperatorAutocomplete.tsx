@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Search, X } from "lucide-react";
 import { api } from "@/lib/api";
+import { searchAndRankOperators } from "@/lib/operator-search";
 import { formatOperatorName, type Operator } from "@/lib/types";
 import {
   ClassBadge,
@@ -63,10 +64,11 @@ export function OperatorAutocomplete({
     const timer = setTimeout(async () => {
       try {
         const res = await api.get("/operators", {
-          params: { search: trimmed, limit: 12 },
+          params: { search: trimmed, nameOnly: true, limit: 15 },
         });
         if (!cancelled) {
-          setResults(res.data?.data ?? []);
+          const raw = (res.data?.data ?? []) as Operator[];
+          setResults(searchAndRankOperators(raw, trimmed, { limit: 15 }));
           setActiveIndex(0);
         }
       } catch {

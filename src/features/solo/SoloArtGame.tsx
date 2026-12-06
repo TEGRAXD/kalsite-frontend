@@ -24,6 +24,7 @@ import {
   RarityStars,
 } from "@/components/OperatorCard";
 import { resolveAssetUrl } from "@/lib/constants";
+import { searchAndRankOperators } from "@/lib/operator-search";
 import { formatOperatorName, type Operator } from "@/lib/types";
 
 export type SoloArtVariant = "zoom-out" | "silhouette";
@@ -548,19 +549,10 @@ export function SoloArtGame({
   );
 
   const suggestions = useMemo(() => {
-    const q = query.trim().toLowerCase();
+    const q = query.trim();
     if (!q || selectedOp) return [];
-    return operators
-      .filter((op) => {
-        if (wrongIds.has(op.id)) return false;
-        return (
-          op.name.toLowerCase().includes(q) ||
-          (op.latinName?.toLowerCase().includes(q) ?? false) ||
-          op.cnName.toLowerCase().includes(q) ||
-          op.slug.toLowerCase().includes(q)
-        );
-      })
-      .slice(0, 10);
+    const remaining = operators.filter((op) => !wrongIds.has(op.id));
+    return searchAndRankOperators(remaining, q, { limit: 12 });
   }, [operators, query, selectedOp, wrongIds]);
 
   function persistDaily(won: boolean, finalStage: number, guesses: Operator[]) {

@@ -10,6 +10,7 @@ import {
 } from "@/components/OperatorCard";
 import { api } from "@/lib/api";
 import { OPERATOR_CLASSES } from "@/lib/constants";
+import { getOperatorSearchRank } from "@/lib/operator-search";
 import { formatOperatorName, type Operator } from "@/lib/types";
 import { useAuthStore } from "@/stores/useAuthStore";
 
@@ -170,57 +171,62 @@ export function OperatorCatalogClient({
   }
 
   const filtered = useMemo(() => {
-    const q = search.trim().toLowerCase();
+    const q = search.trim();
     const rarityNum =
       selectedRarity === "ALL" ? null : Number.parseInt(selectedRarity, 10);
 
-    const list = visibleItems.filter((op) => {
+    const ranked: Array<{ op: Operator; rank: number }> = [];
+    for (const op of visibleItems) {
       if (selectedClass !== "ALL" && op.operatorClass !== selectedClass) {
-        return false;
+        continue;
       }
       if (selectedBranch !== "ALL" && op.branch !== selectedBranch) {
-        return false;
+        continue;
       }
       if (rarityNum !== null && op.rarity !== rarityNum) {
-        return false;
+        continue;
       }
       if (selectedGender !== "ALL" && op.gender !== selectedGender) {
-        return false;
+        continue;
       }
       if (selectedRace !== "ALL" && op.race !== selectedRace) {
-        return false;
+        continue;
       }
       if (selectedFaction !== "ALL" && op.faction !== selectedFaction) {
-        return false;
+        continue;
       }
-      if (!q) return true;
-      return (
-        op.name.toLowerCase().includes(q) ||
-        (op.latinName?.toLowerCase().includes(q) ?? false) ||
-        op.cnName.toLowerCase().includes(q) ||
-        op.slug.toLowerCase().includes(q) ||
-        op.branch.toLowerCase().includes(q) ||
-        (op.faction?.toLowerCase().includes(q) ?? false) ||
-        (op.gender?.toLowerCase().includes(q) ?? false) ||
-        (op.race?.toLowerCase().includes(q) ?? false) ||
-        op.operatorClass.toLowerCase().includes(q)
-      );
-    });
+      const rank = q
+        ? getOperatorSearchRank(op, q, { includeMetadata: true })
+        : 0;
+      if (rank === null) continue;
+      ranked.push({ op, rank });
+    }
 
-    return [...list].sort((a, b) => {
-      if (sortMode === "name") {
-        return (a.latinName || a.name).localeCompare(b.latinName || b.name);
+    ranked.sort((a, b) => {
+      if (q && a.rank !== b.rank) {
+        return a.rank - b.rank;
       }
-      const orderA = a.releaseOrder ?? null;
-      const orderB = b.releaseOrder ?? null;
+      if (q && a.rank <= 1) {
+        const lenDiff = a.op.name.length - b.op.name.length;
+        if (lenDiff !== 0) return lenDiff;
+      }
+      if (sortMode === "name") {
+        return (a.op.latinName || a.op.name).localeCompare(
+          b.op.latinName || b.op.name,
+        );
+      }
+      const orderA = a.op.releaseOrder ?? null;
+      const orderB = b.op.releaseOrder ?? null;
       if (orderA !== orderB) {
         if (orderA === null) return 1;
         if (orderB === null) return -1;
         return sortMode === "newest" ? orderB - orderA : orderA - orderB;
       }
-      if (a.rarity !== b.rarity) return b.rarity - a.rarity;
-      return a.name.localeCompare(b.name);
+      if (a.op.rarity !== b.op.rarity) return b.op.rarity - a.op.rarity;
+      return a.op.name.localeCompare(b.op.name);
     });
+
+    return ranked.map((r) => r.op);
   }, [
     visibleItems,
     search,

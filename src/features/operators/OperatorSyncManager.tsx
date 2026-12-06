@@ -16,6 +16,7 @@ import {
 } from "lucide-react";
 import { api, getErrorMessage } from "@/lib/api";
 import { OPERATOR_CLASSES } from "@/lib/constants";
+import { searchAndRankOperators } from "@/lib/operator-search";
 import type { Operator } from "@/lib/types";
 import { useAuthStore } from "@/stores/useAuthStore";
 import { useUiStore } from "@/stores/useUiStore";
@@ -184,17 +185,9 @@ export function OperatorSyncManager() {
     }
   }
 
-  const filtered = operators.filter((op) => {
-    const q = search.trim().toLowerCase();
-    if (!q) return true;
-    return (
-      op.name.toLowerCase().includes(q) ||
-      op.cnName.toLowerCase().includes(q) ||
-      op.slug.toLowerCase().includes(q) ||
-      op.branch.toLowerCase().includes(q) ||
-      op.operatorClass.toLowerCase().includes(q)
-    );
-  });
+  const filtered = search.trim()
+    ? searchAndRankOperators(operators, search, { includeMetadata: true })
+    : operators;
 
   if (!initialized || !user) {
     return (
