@@ -200,6 +200,19 @@ export default function GuessWhoAmIRoomPage() {
         router.replace("/guess-who-am-i");
       },
     );
+    const offKicked = wsClient.on(
+      "room:kicked",
+      (payload: { reason?: string }) => {
+        pushToast({
+          tone: "error",
+          title: "Kicked from room",
+          description:
+            payload?.reason || "You were kicked from the room by the host.",
+        });
+        wsClient.disconnect();
+        router.replace("/guess-who-am-i");
+      },
+    );
     const offWsError = wsClient.on(
       "ws:error",
       (err: { message?: string }) => {
@@ -226,6 +239,7 @@ export default function GuessWhoAmIRoomPage() {
       offGameEnded();
       offReturnedToLobby();
       offSpectatorExit();
+      offKicked();
       offWsError();
       wsClient.disconnect();
       resetRoom();
@@ -467,6 +481,7 @@ export default function GuessWhoAmIRoomPage() {
         roomMembers={currentRoom.members}
         gameState={gameState}
         currentUserId={user.id}
+        isHost={currentRoom.hostUserId === user.id}
         onGuess={(operatorId) =>
           wsClient.send("game:guess", {
             operatorId,
@@ -475,6 +490,11 @@ export default function GuessWhoAmIRoomPage() {
         }
         onPass={() =>
           wsClient.send("game:pass", {
+            clientActionId: crypto.randomUUID(),
+          })
+        }
+        onForcePass={() =>
+          wsClient.send("game:force-pass", {
             clientActionId: crypto.randomUUID(),
           })
         }
@@ -504,6 +524,12 @@ export default function GuessWhoAmIRoomPage() {
       onToggleReady={(ready) => wsClient.send("room:ready", { ready })}
       onSelectColor={(color) => wsClient.send("room:color", { color })}
       onSwitchRole={(role) => wsClient.send("room:role", { role })}
+      onTransferHost={(targetUserId) =>
+        wsClient.send("room:transfer-host", { targetUserId })
+      }
+      onKickMember={(targetUserId) =>
+        wsClient.send("room:kick", { targetUserId })
+      }
       onUpdateSettings={handleUpdateSettings}
       onStartGame={handleStartGame}
       onLeaveRoom={handleLeaveRoom}

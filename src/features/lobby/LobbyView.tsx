@@ -14,6 +14,7 @@ import {
   Send,
   SlidersHorizontal,
   UserCheck,
+  UserX,
   Wifi,
   WifiOff,
   X,
@@ -48,6 +49,8 @@ interface LobbyViewProps {
   onToggleReady: (ready: boolean) => void;
   onSelectColor: (color: string) => void;
   onSwitchRole: (role: "player" | "spectator") => void;
+  onTransferHost: (targetUserId: string) => void;
+  onKickMember: (targetUserId: string) => void;
   onUpdateSettings: (payload: RoomSettingsUpdatePayload) => Promise<void>;
   onStartGame: (force?: boolean) => void;
   onLeaveRoom: () => void;
@@ -63,6 +66,8 @@ export function LobbyView({
   onToggleReady,
   onSelectColor,
   onSwitchRole,
+  onTransferHost,
+  onKickMember,
   onUpdateSettings,
   onStartGame,
   onLeaveRoom,
@@ -416,7 +421,7 @@ export function LobbyView({
                           )}
                         </div>
 
-                        <div className="shrink-0">
+                        <div className="flex items-center gap-2 shrink-0">
                           {member.isReady || memberIsHost ? (
                             <span className="inline-flex items-center gap-1 text-[11px] text-emerald-400 uppercase tracking-wider">
                               <CheckCircle2 className="h-3.5 w-3.5" /> READY
@@ -425,6 +430,28 @@ export function LobbyView({
                             <span className="inline-flex items-center gap-1 text-[11px] text-[var(--muted-foreground)] uppercase tracking-wider">
                               <Circle className="h-3.5 w-3.5" /> WAITING
                             </span>
+                          )}
+                          {isHost && !isSelf && (
+                            <div className="flex items-center gap-1 pl-1 border-l border-[var(--border)]">
+                              <button
+                                type="button"
+                                onClick={() => onTransferHost(member.userId)}
+                                title={`Transfer host to ${member.globalName || member.username}`}
+                                className="h-7 px-2 inline-flex items-center gap-1 text-[10px] font-semibold uppercase tracking-wider border border-[var(--border)] bg-[var(--card)] text-[var(--muted-foreground)] hover:border-amber-500/60 hover:text-amber-400 transition-colors"
+                              >
+                                <Crown className="h-3 w-3" />
+                                <span className="hidden sm:inline">HOST</span>
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => onKickMember(member.userId)}
+                                title={`Kick ${member.globalName || member.username}`}
+                                className="h-7 px-2 inline-flex items-center gap-1 text-[10px] font-semibold uppercase tracking-wider border border-[var(--border)] bg-[var(--card)] text-[var(--muted-foreground)] hover:border-rose-500/60 hover:text-rose-400 transition-colors"
+                              >
+                                <UserX className="h-3 w-3" />
+                                <span className="hidden sm:inline">KICK</span>
+                              </button>
+                            </div>
                           )}
                         </div>
                       </div>
@@ -470,9 +497,33 @@ export function LobbyView({
                             </span>
                           )}
                         </div>
-                        <span className="inline-flex items-center gap-1 text-[10px] text-amber-400 uppercase tracking-wider shrink-0">
-                          <Eye className="h-3 w-3" /> SPECTATOR
-                        </span>
+                        <div className="flex items-center gap-2 shrink-0">
+                          <span className="inline-flex items-center gap-1 text-[10px] text-amber-400 uppercase tracking-wider">
+                            <Eye className="h-3 w-3" /> SPECTATOR
+                          </span>
+                          {isHost && !isSelf && (
+                            <div className="flex items-center gap-1 pl-1 border-l border-[var(--border)]">
+                              <button
+                                type="button"
+                                onClick={() => onTransferHost(member.userId)}
+                                title={`Transfer host to ${member.globalName || member.username}`}
+                                className="h-7 px-2 inline-flex items-center gap-1 text-[10px] font-semibold uppercase tracking-wider border border-[var(--border)] bg-[var(--card)] text-[var(--muted-foreground)] hover:border-amber-500/60 hover:text-amber-400 transition-colors"
+                              >
+                                <Crown className="h-3 w-3" />
+                                <span className="hidden sm:inline">HOST</span>
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => onKickMember(member.userId)}
+                                title={`Kick ${member.globalName || member.username}`}
+                                className="h-7 px-2 inline-flex items-center gap-1 text-[10px] font-semibold uppercase tracking-wider border border-[var(--border)] bg-[var(--card)] text-[var(--muted-foreground)] hover:border-rose-500/60 hover:text-rose-400 transition-colors"
+                              >
+                                <UserX className="h-3 w-3" />
+                                <span className="hidden sm:inline">KICK</span>
+                              </button>
+                            </div>
+                          )}
+                        </div>
                       </div>
                     );
                   })

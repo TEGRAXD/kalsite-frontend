@@ -35,8 +35,10 @@ interface GameTableProps {
   roomMembers: RoomMemberSummary[];
   gameState: PersonalizedGameState;
   currentUserId: string;
+  isHost: boolean;
   onGuess: (operatorId: string) => void;
   onPass: () => void;
+  onForcePass: () => void;
   onLeave: () => void;
   onSendChat: (message: string) => void;
   onSendSpectatorChat: (message: string) => void;
@@ -215,8 +217,10 @@ export function GameTable({
   roomMembers,
   gameState,
   currentUserId,
+  isHost,
   onGuess,
   onPass,
+  onForcePass,
   onLeave,
   onSendChat,
   onSendSpectatorChat,
@@ -379,6 +383,17 @@ export function GameTable({
         </div>
 
         <div className="flex items-center gap-2">
+          {isHost && activePlayer && !activePlayer.isSelf && (
+            <button
+              type="button"
+              onClick={onForcePass}
+              className="h-8 px-2.5 inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider border border-amber-500/50 bg-amber-500/10 text-amber-400 hover:bg-amber-500/20 transition-colors"
+              title={`Host: skip ${activePlayer.globalName || activePlayer.username}'s turn`}
+            >
+              <SkipForward className="h-3.5 w-3.5" />
+              <span>SKIP TURN</span>
+            </button>
+          )}
           <button
             type="button"
             onClick={() => setShowSpectatorsList((prev) => !prev)}
