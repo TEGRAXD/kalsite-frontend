@@ -102,8 +102,8 @@ export default function GamesPage() {
 
               <p className="text-xs text-[var(--muted-foreground)] leading-relaxed">
                 Guess the Operator from zoomed-in E1 and E2 full artwork. Zoom
-                out for extra clues — play Daily or Endless with no login
-                required.
+                out for extra clues — play Daily, Endless, or Custom with no
+                login required.
               </p>
             </div>
 
@@ -130,7 +130,7 @@ export default function GamesPage() {
               </Link>
 
               <div className="flex items-center justify-between pt-2 border-t border-[var(--border)] text-[10px] uppercase tracking-wider text-[var(--muted-foreground)]">
-                <span>DAILY + ENDLESS</span>
+                <span>DAILY · ENDLESS · CUSTOM</span>
               </div>
             </div>
           </article>
@@ -149,8 +149,8 @@ export default function GamesPage() {
 
               <p className="text-xs text-[var(--muted-foreground)] leading-relaxed">
                 Guess the Operator from a single-color E1 or E2 silhouette.
-                Unlock hints if you get stuck — play Daily or Endless with no
-                login required.
+                Unlock hints if you get stuck — play Daily, Endless, or Custom
+                with no login required.
               </p>
             </div>
 
@@ -177,7 +177,7 @@ export default function GamesPage() {
               </Link>
 
               <div className="flex items-center justify-between pt-2 border-t border-[var(--border)] text-[10px] uppercase tracking-wider text-[var(--muted-foreground)]">
-                <span>DAILY + ENDLESS</span>
+                <span>DAILY · ENDLESS · CUSTOM</span>
               </div>
             </div>
           </article>

@@ -12,6 +12,7 @@ import {
   HelpCircle,
   Infinity as InfinityIcon,
   Search,
+  SlidersHorizontal,
   Sparkles,
   Trophy,
   X,
@@ -28,8 +29,9 @@ import { searchAndRankOperators } from "@/lib/operator-search";
 import { formatOperatorName, type Operator } from "@/lib/types";
 
 export type SoloArtVariant = "zoom-out" | "silhouette";
-type GameMode = "daily" | "endless";
+type GameMode = "daily" | "endless" | "custom";
 type ArtFilter = "both" | "e1" | "e2";
+type EndlessDifficulty = "easy" | "medium" | "hard";
 
 interface StageSpec {
   zoom: number;
@@ -39,6 +41,14 @@ interface StageSpec {
 
 const ALL_RARITIES = [6, 5, 4, 3, 2, 1] as const;
 
+const STAGES_EASY: StageSpec[] = [
+  { zoom: 12.5, points: 100, hintLabel: "No hints yet" },
+  { zoom: 8.0, points: 80, hintLabel: "Rarity & Class" },
+  { zoom: 5.0, points: 60, hintLabel: "Branch & Gender" },
+  { zoom: 3.5, points: 40, hintLabel: "Race & Faction" },
+  { zoom: 2.5, points: 20, hintLabel: "CN Name" },
+];
+
 const STAGES: StageSpec[] = [
   { zoom: 18.0, points: 100, hintLabel: "No hints yet" },
   { zoom: 12.5, points: 80, hintLabel: "Rarity & Class" },
@@ -47,7 +57,55 @@ const STAGES: StageSpec[] = [
   { zoom: 3.0, points: 20, hintLabel: "CN Name" },
 ];
 
-const MAX_STAGES = STAGES.length;
+const STAGES_HARD: StageSpec[] = [
+  { zoom: 20.0, points: 100, hintLabel: "No hints yet" },
+  { zoom: 14.0, points: 60, hintLabel: "Rarity & Class" },
+  { zoom: 9.0, points: 30, hintLabel: "Branch & Gender" },
+];
+
+interface DifficultyPreset {
+  id: EndlessDifficulty;
+  label: string;
+  badgeClass: string;
+  rarities: number[];
+  artFilter: ArtFilter;
+  stages: StageSpec[];
+  zoomSummary: string;
+  silhouetteSummary: string;
+}
+
+const DIFFICULTY_PRESETS: Record<EndlessDifficulty, DifficultyPreset> = {
+  easy: {
+    id: "easy",
+    label: "EASY",
+    badgeClass: "text-emerald-400 border-emerald-500/40 bg-emerald-500/10",
+    rarities: [6],
+    artFilter: "both",
+    stages: STAGES_EASY,
+    zoomSummary: "6★ Operators · 5 attempts · Wider zoom & all hints",
+    silhouetteSummary: "6★ Operators · 5 attempts · All hints unlocked",
+  },
+  medium: {
+    id: "medium",
+    label: "MEDIUM",
+    badgeClass: "text-amber-400 border-amber-500/40 bg-amber-500/10",
+    rarities: [6, 5],
+    artFilter: "both",
+    stages: STAGES,
+    zoomSummary: "5★–6★ Operators · 5 attempts · Standard zoom & hints",
+    silhouetteSummary: "5★–6★ Operators · 5 attempts · Standard hints",
+  },
+  hard: {
+    id: "hard",
+    label: "HARD",
+    badgeClass: "text-rose-400 border-rose-500/40 bg-rose-500/10",
+    rarities: [6, 5, 4, 3, 2, 1],
+    artFilter: "both",
+    stages: STAGES_HARD,
+    zoomSummary: "All 1★–6★ Operators · 3 attempts · Tighter zoom & 2 hints",
+    silhouetteSummary: "All 1★–6★ Operators · 3 attempts · Only 2 hints",
+  },
+};
 
 function hashString(str: string): number {
   let h = 2166136261;
@@ -75,10 +133,28 @@ interface DailySavedResult {
 }
 
 interface EndlessStats {
+  score: number;
+  bestScore: number;
   streak: number;
   bestStreak: number;
   totalSolved: number;
 }
+
+interface RoundScoreSummary {
+  basePoints: number;
+  streakBonus: number;
+  totalEarned: number;
+  runScore: number;
+  isNewBest: boolean;
+}
+
+const EMPTY_STATS: EndlessStats = {
+  score: 0,
+  bestScore: 0,
+  streak: 0,
+  bestStreak: 0,
+  totalSolved: 0,
+};
 
 interface RoundState {
   operator: Operator;
@@ -199,11 +275,14 @@ export function SoloArtGame({
   const isSilhouette = variant === "silhouette";
 
   const [mode, setMode] = useState<GameMode>("daily");
+  const [difficulty, setDifficulty] = useState<EndlessDifficulty>("medium");
+  const [endlessStarted, setEndlessStarted] = useState(false);
+
   const [artFilter, setArtFilter] = useState<ArtFilter>("both");
   const [selectedRarities, setSelectedRarities] = useState<number[]>([
     6, 5, 4, 3, 2, 1,
   ]);
-  const [endlessStarted, setEndlessStarted] = useState(false);
+  const [customStarted, setCustomStarted] = useState(false);
 
   const [round, setRound] = useState<RoundState | null>(null);
   const [stageIndex, setStageIndex] = useState(0);
@@ -223,22 +302,59 @@ export function SoloArtGame({
   const [activeIdx, setActiveIdx] = useState(0);
   const inputWrapRef = useRef<HTMLDivElement>(null);
 
-  const [endlessStats, setEndlessStats] = useState<EndlessStats>({
-    streak: 0,
-    bestStreak: 0,
-    totalSolved: 0,
+  const [endlessStatsByDiff, setEndlessStatsByDiff] = useState<
+    Record<EndlessDifficulty, EndlessStats>
+  >({
+    easy: { ...EMPTY_STATS },
+    medium: { ...EMPTY_STATS },
+    hard: { ...EMPTY_STATS },
   });
+  const [customStats, setCustomStats] = useState<EndlessStats>({
+    ...EMPTY_STATS,
+  });
+  const [lastScoreSummary, setLastScoreSummary] =
+    useState<RoundScoreSummary | null>(null);
   const [copiedShare, setCopiedShare] = useState(false);
 
   const todayKey = useMemo(() => getTodayKey(), []);
+  const activeDifficultyPreset = DIFFICULTY_PRESETS[difficulty];
+  const activeStages =
+    mode === "endless" ? activeDifficultyPreset.stages : STAGES;
+  const maxStages = activeStages.length;
 
   useEffect(() => {
     if (typeof window === "undefined") return;
     try {
-      const raw = window.localStorage.getItem(`${meta.storagePrefix}:endless`);
-      if (raw) {
-        const parsed = JSON.parse(raw) as Partial<EndlessStats>;
-        setEndlessStats({
+      const nextDiffStats: Record<EndlessDifficulty, EndlessStats> = {
+        easy: { ...EMPTY_STATS },
+        medium: { ...EMPTY_STATS },
+        hard: { ...EMPTY_STATS },
+      };
+      for (const diff of ["easy", "medium", "hard"] as const) {
+        const raw = window.localStorage.getItem(
+          `${meta.storagePrefix}:endless:${diff}`,
+        );
+        if (raw) {
+          const parsed = JSON.parse(raw) as Partial<EndlessStats>;
+          nextDiffStats[diff] = {
+            score: parsed.score ?? 0,
+            bestScore: parsed.bestScore ?? 0,
+            streak: parsed.streak ?? 0,
+            bestStreak: parsed.bestStreak ?? 0,
+            totalSolved: parsed.totalSolved ?? 0,
+          };
+        }
+      }
+      setEndlessStatsByDiff(nextDiffStats);
+
+      const rawCustom =
+        window.localStorage.getItem(`${meta.storagePrefix}:custom`) ||
+        window.localStorage.getItem(`${meta.storagePrefix}:endless`);
+      if (rawCustom) {
+        const parsed = JSON.parse(rawCustom) as Partial<EndlessStats>;
+        setCustomStats({
+          score: parsed.score ?? 0,
+          bestScore: parsed.bestScore ?? 0,
           streak: parsed.streak ?? 0,
           bestStreak: parsed.bestStreak ?? 0,
           totalSolved: parsed.totalSolved ?? 0,
@@ -250,6 +366,14 @@ export function SoloArtGame({
   }, [meta.storagePrefix]);
 
   const endlessPool = useMemo(() => {
+    const preset = DIFFICULTY_PRESETS[difficulty];
+    return operators.filter((op) => {
+      if (!preset.rarities.includes(op.rarity)) return false;
+      return Boolean(op.e1ImageUrl || op.e2ImageUrl);
+    });
+  }, [operators, difficulty]);
+
+  const customPool = useMemo(() => {
     return operators.filter((op) => {
       if (!selectedRarities.includes(op.rarity)) return false;
       if (artFilter === "e2" && !op.e2ImageUrl) return false;
@@ -330,8 +454,40 @@ export function SoloArtGame({
     setWrongGuesses([]);
   }
 
-  function startEndlessRound(excludeId?: string) {
-    const pool = endlessPool.length > 0 ? endlessPool : operators;
+  function startEndlessRound(
+    overrideDifficulty?: EndlessDifficulty,
+    excludeId?: string,
+  ) {
+    const targetDiff = overrideDifficulty ?? difficulty;
+    const preset = DIFFICULTY_PRESETS[targetDiff];
+    const pool = operators.filter(
+      (op) =>
+        preset.rarities.includes(op.rarity) &&
+        Boolean(op.e1ImageUrl || op.e2ImageUrl),
+    );
+    const activePool = pool.length > 0 ? pool : operators;
+    if (activePool.length === 0) return;
+    const candidates =
+      excludeId && activePool.length > 1
+        ? activePool.filter((o) => o.id !== excludeId)
+        : activePool;
+    const idx = Math.floor(Math.random() * candidates.length);
+    const op = candidates[idx]!;
+    const seed = Math.floor(Math.random() * 1_000_000);
+    const nextRound = buildRoundForOperator(op, preset.artFilter, seed);
+    setRound(nextRound);
+    setPreviewArtTier(nextRound.artTier);
+    setStageIndex(0);
+    setStatus("playing");
+    setWrongGuesses([]);
+    setLastScoreSummary(null);
+    setQuery("");
+    setSelectedOp(null);
+    setDropdownOpen(false);
+  }
+
+  function startCustomRound(excludeId?: string) {
+    const pool = customPool.length > 0 ? customPool : operators;
     if (pool.length === 0) return;
     const candidates =
       excludeId && pool.length > 1
@@ -346,6 +502,7 @@ export function SoloArtGame({
     setStageIndex(0);
     setStatus("playing");
     setWrongGuesses([]);
+    setLastScoreSummary(null);
     setQuery("");
     setSelectedOp(null);
     setDropdownOpen(false);
@@ -354,8 +511,10 @@ export function SoloArtGame({
   useEffect(() => {
     if (mode === "daily") {
       startDailyRound();
-    } else {
+    } else if (mode === "endless") {
       setEndlessStarted(false);
+    } else {
+      setCustomStarted(false);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [mode, operators.length]);
@@ -440,7 +599,7 @@ export function SoloArtGame({
       return;
     }
 
-    const spec = STAGES[Math.min(stageIndex, MAX_STAGES - 1)]!;
+    const spec = activeStages[Math.min(stageIndex, maxStages - 1)]!;
     const zoom = isSilhouette ? SILHOUETTE_SCALE : revealed ? 1.0 : spec.zoom;
     const drawW = baseW * zoom;
     const drawH = baseH * zoom;
@@ -570,39 +729,83 @@ export function SoloArtGame({
     );
   }
 
-  function updateEndless(won: boolean) {
-    if (mode !== "endless") return;
-    setEndlessStats((prev) => {
-      const nextStreak = won ? prev.streak + 1 : 0;
-      const next: EndlessStats = {
-        streak: nextStreak,
-        bestStreak: Math.max(prev.bestStreak, nextStreak),
-        totalSolved: won ? prev.totalSolved + 1 : prev.totalSolved,
-      };
-      if (typeof window !== "undefined") {
-        window.localStorage.setItem(
-          `${meta.storagePrefix}:endless`,
-          JSON.stringify(next),
-        );
+  function updateStreakStats(won: boolean, basePoints: number) {
+    const computeNext = (cur: EndlessStats): EndlessStats => {
+      if (won) {
+        const streakBonus = Math.min(cur.streak * 10, 50);
+        const totalEarned = basePoints + streakBonus;
+        const nextScore = cur.score + totalEarned;
+        const nextStreak = cur.streak + 1;
+        const isNewBest = nextScore > cur.bestScore;
+        setLastScoreSummary({
+          basePoints,
+          streakBonus,
+          totalEarned,
+          runScore: nextScore,
+          isNewBest,
+        });
+        return {
+          score: nextScore,
+          bestScore: Math.max(cur.bestScore, nextScore),
+          streak: nextStreak,
+          bestStreak: Math.max(cur.bestStreak, nextStreak),
+          totalSolved: cur.totalSolved + 1,
+        };
       }
-      return next;
-    });
+      setLastScoreSummary({
+        basePoints: 0,
+        streakBonus: 0,
+        totalEarned: 0,
+        runScore: cur.score,
+        isNewBest: false,
+      });
+      return {
+        ...cur,
+        score: 0,
+        streak: 0,
+      };
+    };
+
+    if (mode === "endless") {
+      setEndlessStatsByDiff((prev) => {
+        const nextForDiff = computeNext(prev[difficulty]);
+        if (typeof window !== "undefined") {
+          window.localStorage.setItem(
+            `${meta.storagePrefix}:endless:${difficulty}`,
+            JSON.stringify(nextForDiff),
+          );
+        }
+        return { ...prev, [difficulty]: nextForDiff };
+      });
+    } else if (mode === "custom") {
+      setCustomStats((prev) => {
+        const next = computeNext(prev);
+        if (typeof window !== "undefined") {
+          window.localStorage.setItem(
+            `${meta.storagePrefix}:custom`,
+            JSON.stringify(next),
+          );
+        }
+        return next;
+      });
+    }
   }
 
   function handleGuess() {
     if (!round || !selectedOp || status !== "playing") return;
 
     if (selectedOp.id === round.operator.id) {
+      const earned = activeStages[Math.min(stageIndex, maxStages - 1)]!.points;
       setStatus("won");
       persistDaily(true, stageIndex, wrongGuesses);
-      updateEndless(true);
+      updateStreakStats(true, earned);
     } else {
       const nextWrong = [...wrongGuesses, selectedOp];
       setWrongGuesses(nextWrong);
-      if (stageIndex + 1 >= MAX_STAGES) {
+      if (stageIndex + 1 >= maxStages) {
         setStatus("lost");
         persistDaily(false, stageIndex, nextWrong);
-        updateEndless(false);
+        updateStreakStats(false, 0);
       } else {
         setStageIndex((s) => s + 1);
       }
@@ -616,10 +819,10 @@ export function SoloArtGame({
 
   function handleNextStage() {
     if (!round || status !== "playing") return;
-    if (stageIndex + 1 >= MAX_STAGES) {
+    if (stageIndex + 1 >= maxStages) {
       setStatus("lost");
       persistDaily(false, stageIndex, wrongGuesses);
-      updateEndless(false);
+      updateStreakStats(false, 0);
     } else {
       setStageIndex((s) => s + 1);
     }
@@ -696,9 +899,11 @@ export function SoloArtGame({
     );
   }
 
-  const currentSpec = STAGES[Math.min(stageIndex, MAX_STAGES - 1)]!;
+  const currentSpec = activeStages[Math.min(stageIndex, maxStages - 1)]!;
   const revealed = status !== "playing";
   const op = round?.operator ?? null;
+  const activeStats =
+    mode === "endless" ? endlessStatsByDiff[difficulty] : customStats;
 
   return (
     <div className="max-w-6xl mx-auto w-full px-3 sm:px-4 py-6 sm:py-10 space-y-5">
@@ -713,7 +918,7 @@ export function SoloArtGame({
         </Link>
 
         {/* MODE SWITCHER */}
-        <div className="flex items-center gap-1.5">
+        <div className="flex flex-wrap items-center gap-1.5">
           <button
             type="button"
             onClick={() => setMode("daily")}
@@ -738,6 +943,18 @@ export function SoloArtGame({
             <InfinityIcon className="h-3.5 w-3.5" />
             ENDLESS
           </button>
+          <button
+            type="button"
+            onClick={() => setMode("custom")}
+            className={`h-8 px-3 inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider border transition-colors ${
+              mode === "custom"
+                ? "border-[var(--primary)] bg-[var(--primary)]/15 text-[var(--primary)]"
+                : "border-[var(--border)] bg-[var(--card)] text-[var(--muted-foreground)] hover:text-[var(--foreground)]"
+            }`}
+          >
+            <SlidersHorizontal className="h-3.5 w-3.5" />
+            CUSTOM
+          </button>
         </div>
       </div>
 
@@ -755,34 +972,168 @@ export function SoloArtGame({
           </p>
         </div>
 
-        {mode === "endless" ? (
-          <div className="flex flex-wrap items-center gap-2 text-xs">
-            <span className="px-2.5 py-1 border border-[var(--border)] bg-[var(--card)] inline-flex items-center gap-1.5">
-              <Flame className="h-3.5 w-3.5 text-orange-400" />
-              STREAK:{" "}
-              <strong className="tabular-nums">{endlessStats.streak}</strong>
-            </span>
-            <span className="px-2.5 py-1 border border-[var(--border)] bg-[var(--card)] inline-flex items-center gap-1.5">
-              <Trophy className="h-3.5 w-3.5 text-amber-400" />
-              BEST:{" "}
-              <strong className="tabular-nums">
-                {endlessStats.bestStreak}
-              </strong>
-            </span>
+        {mode === "daily" ? (
+          <div className="flex flex-wrap items-center gap-2">
+            <div className="px-3.5 py-2 border border-[var(--border)] bg-[var(--card)]">
+              <span className="block text-[9px] uppercase tracking-widest text-[var(--muted-foreground)]">
+                DAILY · {todayKey}
+              </span>
+              <span className="text-lg font-bold tabular-nums text-[var(--primary)]">
+                {revealed
+                  ? status === "won"
+                    ? `${currentSpec.points} / 100 PTS`
+                    : "0 / 100 PTS"
+                  : `${currentSpec.points} PTS AVAILABLE`}
+              </span>
+            </div>
           </div>
         ) : (
-          <span className="text-xs text-[var(--muted-foreground)] tabular-nums">
-            DAILY CHALLENGE · {todayKey}
-          </span>
+          <div className="grid grid-cols-3 gap-2 w-full md:w-auto">
+            <div className="px-3.5 py-2 border border-[var(--primary)]/60 bg-[var(--primary)]/10">
+              <span className="block text-[9px] font-bold uppercase tracking-widest text-[var(--primary)]">
+                SCORE
+              </span>
+              <div className="flex items-baseline gap-1.5 mt-0.5">
+                <strong className="text-xl sm:text-2xl font-bold tabular-nums leading-none text-[var(--foreground)]">
+                  {activeStats.score.toLocaleString()}
+                </strong>
+                {lastScoreSummary && lastScoreSummary.totalEarned > 0 && (
+                  <span className="text-[10px] font-bold text-emerald-400 tabular-nums">
+                    +{lastScoreSummary.totalEarned}
+                  </span>
+                )}
+              </div>
+            </div>
+
+            <div className="px-3.5 py-2 border border-amber-500/40 bg-amber-500/5">
+              <span className="flex items-center gap-1 text-[9px] font-bold uppercase tracking-widest text-amber-400">
+                <Trophy className="h-3 w-3" />
+                BEST SCORE
+              </span>
+              <strong className="block text-xl sm:text-2xl font-bold tabular-nums leading-none mt-0.5 text-[var(--foreground)]">
+                {activeStats.bestScore.toLocaleString()}
+              </strong>
+            </div>
+
+            <div className="px-3.5 py-2 border border-[var(--border)] bg-[var(--card)]">
+              <span className="flex items-center gap-1 text-[9px] font-bold uppercase tracking-widest text-orange-400">
+                <Flame className="h-3 w-3" />
+                STREAK
+              </span>
+              <div className="flex items-baseline gap-1.5 mt-0.5">
+                <strong className="text-xl sm:text-2xl font-bold tabular-nums leading-none text-[var(--foreground)]">
+                  {activeStats.streak}
+                </strong>
+                <span className="text-[10px] text-[var(--muted-foreground)] tabular-nums">
+                  {activeStats.streak >= 1
+                    ? `+${Math.min(activeStats.streak * 10, 50)}`
+                    : `best ${activeStats.bestStreak}`}
+                </span>
+              </div>
+            </div>
+          </div>
         )}
       </header>
 
-      {/* ENDLESS SETUP OR ACTIVE SETTINGS BAR */}
+      {/* ENDLESS DIFFICULTY PICKER */}
       {mode === "endless" && !endlessStarted ? (
         <section className="max-w-2xl mx-auto w-full border border-[var(--border)] bg-[var(--card)] p-5 sm:p-6 space-y-5">
           <div className="space-y-1 border-b border-[var(--border)] pb-3">
             <h2 className="text-sm font-bold uppercase tracking-wider text-[var(--primary)]">
-              ENDLESS SETUP
+              SELECT DIFFICULTY
+            </h2>
+            <p className="text-xs text-[var(--muted-foreground)]">
+              Chain correct guesses for streak bonus points (up to +50/round).
+              High scores are saved per difficulty.
+            </p>
+          </div>
+
+          <div className="grid sm:grid-cols-3 gap-3">
+            {(["easy", "medium", "hard"] as const).map((diffId) => {
+              const preset = DIFFICULTY_PRESETS[diffId];
+              const selected = difficulty === diffId;
+              const stats = endlessStatsByDiff[diffId];
+              const poolCount = operators.filter(
+                (o) =>
+                  preset.rarities.includes(o.rarity) &&
+                  Boolean(o.e1ImageUrl || o.e2ImageUrl),
+              ).length;
+              return (
+                <button
+                  key={diffId}
+                  type="button"
+                  onClick={() => setDifficulty(diffId)}
+                  className={`p-4 text-left border transition-colors flex flex-col justify-between gap-3 ${
+                    selected
+                      ? "border-[var(--primary)] bg-[var(--primary)]/10"
+                      : "border-[var(--border)] bg-[var(--background)] hover:border-[var(--primary)]/50"
+                  }`}
+                >
+                  <div className="space-y-2">
+                    <div className="flex items-center justify-between gap-2">
+                      <span
+                        className={`px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider border ${preset.badgeClass}`}
+                      >
+                        {preset.label}
+                      </span>
+                      <span className="text-[10px] text-[var(--muted-foreground)] tabular-nums">
+                        {poolCount} ops
+                      </span>
+                    </div>
+                    <p className="text-[11px] text-[var(--muted-foreground)] leading-relaxed">
+                      {isSilhouette
+                        ? preset.silhouetteSummary
+                        : preset.zoomSummary}
+                    </p>
+                  </div>
+                  <div className="pt-2 border-t border-[var(--border)]/60 space-y-1 text-[10px] tabular-nums">
+                    <div className="flex items-center justify-between">
+                      <span className="text-amber-400 font-semibold">
+                        BEST SCORE
+                      </span>
+                      <strong className="text-xs text-[var(--foreground)]">
+                        {stats.bestScore.toLocaleString()} PTS
+                      </strong>
+                    </div>
+                    <div className="flex items-center justify-between text-[var(--muted-foreground)]">
+                      <span>BEST STREAK</span>
+                      <strong className="text-[var(--foreground)]">
+                        {stats.bestStreak}
+                      </strong>
+                    </div>
+                  </div>
+                </button>
+              );
+            })}
+          </div>
+
+          <div className="pt-3 border-t border-[var(--border)] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <span className="text-xs text-[var(--muted-foreground)] tabular-nums">
+              SELECTED:{" "}
+              <strong className="text-[var(--foreground)]">
+                {activeDifficultyPreset.label}
+              </strong>{" "}
+              ({endlessPool.length} operators)
+            </span>
+            <Button
+              size="lg"
+              className="w-full sm:w-auto"
+              disabled={endlessPool.length === 0}
+              onClick={() => {
+                setEndlessStarted(true);
+                startEndlessRound(difficulty);
+              }}
+            >
+              START ENDLESS
+              <ArrowRight className="h-4 w-4" />
+            </Button>
+          </div>
+        </section>
+      ) : mode === "custom" && !customStarted ? (
+        <section className="max-w-2xl mx-auto w-full border border-[var(--border)] bg-[var(--card)] p-5 sm:p-6 space-y-5">
+          <div className="space-y-1 border-b border-[var(--border)] pb-3">
+            <h2 className="text-sm font-bold uppercase tracking-wider text-[var(--primary)]">
+              CUSTOM SETUP
             </h2>
             <p className="text-xs text-[var(--muted-foreground)]">
               Pick the artwork type and Operator rarity pool before starting.
@@ -862,20 +1213,20 @@ export function SoloArtGame({
             <span className="text-xs text-[var(--muted-foreground)] tabular-nums">
               MATCHING POOL:{" "}
               <strong className="text-[var(--foreground)]">
-                {endlessPool.length}
+                {customPool.length}
               </strong>{" "}
               OPERATORS
             </span>
             <Button
               size="lg"
               className="w-full sm:w-auto"
-              disabled={endlessPool.length === 0}
+              disabled={customPool.length === 0}
               onClick={() => {
-                setEndlessStarted(true);
-                startEndlessRound();
+                setCustomStarted(true);
+                startCustomRound();
               }}
             >
-              START ENDLESS
+              START CUSTOM
               <ArrowRight className="h-4 w-4" />
             </Button>
           </div>
@@ -883,6 +1234,30 @@ export function SoloArtGame({
       ) : (
         <>
           {mode === "endless" && (
+            <div className="flex flex-wrap items-center justify-between gap-2 border border-[var(--border)] bg-[var(--card)] px-3.5 py-2.5 text-[11px]">
+              <div className="flex flex-wrap items-center gap-2 text-[var(--muted-foreground)]">
+                <span
+                  className={`px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider border ${activeDifficultyPreset.badgeClass}`}
+                >
+                  {activeDifficultyPreset.label}
+                </span>
+                <span>
+                  {isSilhouette
+                    ? activeDifficultyPreset.silhouetteSummary
+                    : activeDifficultyPreset.zoomSummary}
+                </span>
+              </div>
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => setEndlessStarted(false)}
+              >
+                CHANGE DIFFICULTY
+              </Button>
+            </div>
+          )}
+
+          {mode === "custom" && (
             <div className="flex flex-wrap items-center justify-between gap-2 border border-[var(--border)] bg-[var(--card)] px-3.5 py-2.5 text-[11px]">
               <div className="flex flex-wrap items-center gap-2 text-[var(--muted-foreground)]">
                 <span>
@@ -901,13 +1276,13 @@ export function SoloArtGame({
                   <strong className="text-[var(--foreground)]">
                     {selectedRarities.map((r) => `${r}★`).join(", ")}
                   </strong>{" "}
-                  ({endlessPool.length} ops)
+                  ({customPool.length} ops)
                 </span>
               </div>
               <Button
                 variant="outline"
                 size="sm"
-                onClick={() => setEndlessStarted(false)}
+                onClick={() => setCustomStarted(false)}
               >
                 CHANGE SETTINGS
               </Button>
@@ -925,7 +1300,7 @@ export function SoloArtGame({
                       ? "REVEALED"
                       : isSilhouette
                         ? "SILHOUETTE"
-                        : `STAGE ${stageIndex + 1} / ${MAX_STAGES}`}
+                        : `STAGE ${stageIndex + 1} / ${maxStages}`}
                   </span>
                   {revealed && op.e1ImageUrl && op.e2ImageUrl ? (
                     <div className="flex items-center gap-1">
@@ -975,8 +1350,10 @@ export function SoloArtGame({
                 </div>
 
                 {/* STAGE PROGRESS BAR */}
-                <div className="grid grid-cols-5 border-t border-[var(--border)] divide-x divide-[var(--border)] text-center text-[10px]">
-                  {STAGES.map((st, idx) => {
+                <div
+                  className={`grid ${maxStages === 3 ? "grid-cols-3" : "grid-cols-5"} border-t border-[var(--border)] divide-x divide-[var(--border)] text-center text-[10px]`}
+                >
+                  {activeStages.map((st, idx) => {
                     const isCurrent =
                       status === "playing" && idx === stageIndex;
                     const isWonHere = status === "won" && idx === stageIndex;
@@ -1011,7 +1388,7 @@ export function SoloArtGame({
                         : "border-rose-500/50 bg-rose-500/10"
                     }`}
                   >
-                    <div className="flex items-center justify-between gap-2">
+                    <div className="flex items-center justify-between gap-2 flex-wrap">
                       <span
                         className={`text-xs font-bold uppercase tracking-wider inline-flex items-center gap-1.5 ${
                           status === "won"
@@ -1021,7 +1398,9 @@ export function SoloArtGame({
                       >
                         <Sparkles className="h-4 w-4" />
                         {status === "won"
-                          ? `CORRECT! +${currentSpec.points} PTS`
+                          ? mode !== "daily" && lastScoreSummary
+                            ? `CORRECT! +${lastScoreSummary.totalEarned} PTS`
+                            : `CORRECT! +${currentSpec.points} PTS`
                           : "OUT OF ATTEMPTS"}
                       </span>
                       <Link
@@ -1031,6 +1410,43 @@ export function SoloArtGame({
                         VIEW OPERATOR →
                       </Link>
                     </div>
+
+                    {mode !== "daily" && lastScoreSummary && (
+                      <div className="border border-[var(--border)] bg-[var(--background)]/80 px-3 py-2 flex flex-wrap items-center justify-between gap-2 text-[11px] tabular-nums">
+                        {status === "won" ? (
+                          <>
+                            <span className="text-[var(--muted-foreground)]">
+                              +{lastScoreSummary.basePoints} base
+                              {lastScoreSummary.streakBonus > 0 && (
+                                <span className="text-orange-400 font-semibold">
+                                  {" "}
+                                  +{lastScoreSummary.streakBonus} streak bonus
+                                </span>
+                              )}
+                            </span>
+                            <span className="inline-flex items-center gap-1.5 font-bold text-[var(--foreground)]">
+                              RUN: {lastScoreSummary.runScore.toLocaleString()}{" "}
+                              PTS
+                              {lastScoreSummary.isNewBest && (
+                                <span className="px-1.5 py-0.5 text-[9px] uppercase tracking-wider border border-amber-500/50 bg-amber-500/15 text-amber-400">
+                                  NEW BEST!
+                                </span>
+                              )}
+                            </span>
+                          </>
+                        ) : (
+                          <>
+                            <span className="text-rose-300">
+                              Run ended · Streak reset
+                            </span>
+                            <span className="font-bold text-[var(--foreground)]">
+                              FINAL SCORE:{" "}
+                              {lastScoreSummary.runScore.toLocaleString()} PTS
+                            </span>
+                          </>
+                        )}
+                      </div>
+                    )}
 
                     <div className="border border-[var(--border)] bg-[var(--card)] p-3.5 flex items-center gap-3">
                       <OperatorPortraitBadge operator={op} size="lg" />
@@ -1085,7 +1501,11 @@ export function SoloArtGame({
                         <Button
                           size="lg"
                           className="w-full"
-                          onClick={() => startEndlessRound(op.id)}
+                          onClick={() =>
+                            mode === "endless"
+                              ? startEndlessRound(difficulty, op.id)
+                              : startCustomRound(op.id)
+                          }
                         >
                           NEXT OPERATOR
                           <ArrowRight className="h-4 w-4" />
@@ -1201,7 +1621,7 @@ export function SoloArtGame({
                         ) : (
                           <ZoomOut className="h-3.5 w-3.5" />
                         )}
-                        {stageIndex + 1 >= MAX_STAGES
+                        {stageIndex + 1 >= maxStages
                           ? "GIVE UP"
                           : meta.skipLabel}
                       </Button>
@@ -1235,26 +1655,30 @@ export function SoloArtGame({
                           : "Locked (Stage 3)"}
                       </span>
                     </div>
-                    <div className="border border-[var(--border)] bg-[var(--background)] p-2.5">
-                      <span className="block text-[9px] uppercase text-[var(--muted-foreground)]">
-                        RACE &amp; FACTION
-                      </span>
-                      <span className="font-semibold mt-0.5 block">
-                        {stageIndex >= 3 || revealed
-                          ? `${op.race || "Unknown"}${op.faction ? ` · ${op.faction}` : ""}`
-                          : "Locked (Stage 4)"}
-                      </span>
-                    </div>
-                    <div className="border border-[var(--border)] bg-[var(--background)] p-2.5">
-                      <span className="block text-[9px] uppercase text-[var(--muted-foreground)]">
-                        CN NAME
-                      </span>
-                      <span className="font-semibold mt-0.5 block">
-                        {stageIndex >= 4 || revealed
-                          ? op.cnName
-                          : "Locked (Stage 5)"}
-                      </span>
-                    </div>
+                    {maxStages >= 4 && (
+                      <div className="border border-[var(--border)] bg-[var(--background)] p-2.5">
+                        <span className="block text-[9px] uppercase text-[var(--muted-foreground)]">
+                          RACE &amp; FACTION
+                        </span>
+                        <span className="font-semibold mt-0.5 block">
+                          {stageIndex >= 3 || revealed
+                            ? `${op.race || "Unknown"}${op.faction ? ` · ${op.faction}` : ""}`
+                            : "Locked (Stage 4)"}
+                        </span>
+                      </div>
+                    )}
+                    {maxStages >= 5 && (
+                      <div className="border border-[var(--border)] bg-[var(--background)] p-2.5">
+                        <span className="block text-[9px] uppercase text-[var(--muted-foreground)]">
+                          CN NAME
+                        </span>
+                        <span className="font-semibold mt-0.5 block">
+                          {stageIndex >= 4 || revealed
+                            ? op.cnName
+                            : "Locked (Stage 5)"}
+                        </span>
+                      </div>
+                    )}
                   </div>
                 </div>
 
