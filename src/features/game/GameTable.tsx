@@ -1,19 +1,24 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
+  BellRing,
   CheckCircle2,
   Clock,
   Eye,
   EyeOff,
   Heart,
   LayoutGrid,
+  Lock,
   LogOut,
   MessageSquare,
   SkipForward,
   Skull,
+  Volume2,
+  VolumeX,
 } from "lucide-react";
 import { resolveAssetUrl } from "@/lib/constants";
+import { playTurnChime } from "@/lib/sound";
 import {
   formatOperatorName,
   type Operator,
@@ -242,6 +247,13 @@ export function GameTable({
     Record<string, boolean>
   >({});
   const [showSpectatorsList, setShowSpectatorsList] = useState(false);
+  const [soundMuted, setSoundMuted] = useState<boolean>(() => {
+    if (typeof window === "undefined") return false;
+    return window.localStorage.getItem("kalsite:turn-sound-muted") === "1";
+  });
+  const soundMutedRef = useRef(soundMuted);
+  soundMutedRef.current = soundMuted;
+  const [turnGuardMs, setTurnGuardMs] = useState(0);
   const [seenFeedCount, setSeenFeedCount] = useState(
     gameState.feed.length + gameState.spectatorFeed.length,
   );
@@ -297,7 +309,58 @@ export function GameTable({
   );
   const isMyTurn =
     !gameState.isSpectator && gameState.currentTurnUserId === currentUserId;
+  const turnKey = isMyTurn
+    ? `${gameState.gameId}:${gameState.turnNumber}:${gameState.currentTurnUserId}`
+    : null;
   const maxLives = gameState.settings.lives;
+
+  useEffect(() => {
+    if (!turnKey) {
+      setTurnGuardMs(0);
+      return;
+    }
+
+    if (!soundMutedRef.current) {
+      playTurnChime();
+    }
+
+    if (
+      typeof document !== "undefined" &&
+      document.activeElement instanceof HTMLElement &&
+      (document.activeElement.tagName === "INPUT" ||
+        document.activeElement.tagName === "TEXTAREA")
+    ) {
+      document.activeElement.blur();
+    }
+
+    const TURN_GUARD_MS = 2500;
+    const unlockAt = Date.now() + TURN_GUARD_MS;
+    setTurnGuardMs(TURN_GUARD_MS);
+
+    const timer = setInterval(() => {
+      const remaining = Math.max(0, unlockAt - Date.now());
+      setTurnGuardMs(remaining);
+      if (remaining === 0) {
+        clearInterval(timer);
+      }
+    }, 200);
+
+    return () => clearInterval(timer);
+  }, [turnKey]);
+
+  function toggleTurnSound() {
+    const nextMuted = !soundMuted;
+    setSoundMuted(nextMuted);
+    if (typeof window !== "undefined") {
+      window.localStorage.setItem(
+        "kalsite:turn-sound-muted",
+        nextMuted ? "1" : "0",
+      );
+    }
+    if (!nextMuted) {
+      playTurnChime();
+    }
+  }
 
   useEffect(() => {
     if (!gameState.turnDeadlineAt) {
@@ -320,8 +383,11 @@ export function GameTable({
     return () => clearInterval(id);
   }, [gameState.turnDeadlineAt]);
 
+  const turnInputLocked = isMyTurn && turnGuardMs > 0;
+  const turnGuardSeconds = Math.ceil(turnGuardMs / 1000);
+
   function handleLockGuess() {
-    if (!selectedOperator || !isMyTurn) return;
+    if (!selectedOperator || !isMyTurn || turnInputLocked) return;
     onGuess(selectedOperator.id);
     setSelectedOperator(null);
     setGuessResetCount((c) => c + 1);
@@ -334,7 +400,9 @@ export function GameTable({
   ).length;
   const isLastRemainingPlayer = isMyTurn && remainingPlayersCount <= 1;
   const canPassThisTurn =
-    isMyTurn && (!isLastRemainingPlayer || gameState.questionsAskedThisTurn > 0);
+    isMyTurn &&
+    !turnInputLocked &&
+    (!isLastRemainingPlayer || gameState.questionsAskedThisTurn > 0);
 
   const hasPendingQuestion = Boolean(
     gameState.activeQuestion &&
@@ -346,75 +414,199 @@ export function GameTable({
   return (
     <div className="max-w-6xl mx-auto w-full px-3 sm:px-4 py-4 sm:py-6 space-y-4 sm:space-y-5">
       {/* STATUS BAR */}
-      <div className="border border-[var(--border)] bg-[var(--card)] px-3 sm:px-4 py-2.5 sm:py-3 flex flex-wrap items-center justify-between gap-2 sm:gap-3 text-xs">
-        <div className="flex flex-wrap items-center gap-2 sm:gap-4 min-w-0">
-          <span className="font-bold tracking-wider truncate max-w-[140px] sm:max-w-none">
-            {roomName}
-          </span>
-          <span className="text-[var(--muted-foreground)]">
-            CODE:{" "}
-            <strong className="text-[var(--primary)]">
+      <div className="border border-[var(--border)] bg-[var(--card)] px-3 sm:px-4 py-2.5 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-2 text-xs">
+        <div className="flex items-center justify-between gap-2 min-w-0">
+          <div className="flex items-center gap-1.5 sm:gap-3 min-w-0 flex-wrap">
+            <span className="font-bold tracking-wider truncate max-w-[96px] sm:max-w-[180px]">
+              {roomName}
+            </span>
+            <span className="px-1.5 py-0.5 border border-[var(--border)] bg-[var(--background)] text-[10px] font-bold text-[var(--primary)] tabular-nums">
+              <span className="hidden sm:inline text-[var(--muted-foreground)] font-normal">
+                CODE:{" "}
+              </span>
               {gameState.roomCode}
-            </strong>
-          </span>
-          <span className="text-[var(--muted-foreground)]">
-            T<strong className="text-[var(--foreground)]">#{gameState.turnNumber}</strong>
-          </span>
-          {gameState.isSpectator && (
-            <span className="px-2 py-0.5 border border-amber-500/50 bg-amber-500/10 text-amber-400 font-semibold uppercase tracking-wider">
-              SPECTATING
             </span>
-          )}
-          {activePlayer && (
-            <span className="px-2 py-0.5 border border-[var(--primary)]/60 bg-[var(--primary)]/10 text-[var(--primary)] font-semibold uppercase tracking-wider truncate max-w-[180px] sm:max-w-none">
-              TURN: {activePlayer.globalName || activePlayer.username}
-              {activePlayer.isSelf ? " (YOU)" : ""}
+            <span className="text-[11px] text-[var(--muted-foreground)] tabular-nums">
+              T<strong className="text-[var(--foreground)]">#{gameState.turnNumber}</strong>
             </span>
-          )}
+            {gameState.isSpectator && (
+              <span className="px-1.5 py-0.5 border border-amber-500/50 bg-amber-500/10 text-amber-400 text-[10px] font-semibold uppercase tracking-wider">
+                SPECTATING
+              </span>
+            )}
+          </div>
+
+          {/* COMPACT MOBILE ACTIONS */}
+          <div className="flex lg:hidden items-center gap-1.5 shrink-0">
+            {isHost && activePlayer && !activePlayer.isSelf && (
+              <button
+                type="button"
+                onClick={onForcePass}
+                className="h-7 px-2 inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider border border-amber-500/50 bg-amber-500/10 text-amber-400 hover:bg-amber-500/20 transition-colors"
+                title={`Host: skip ${activePlayer.globalName || activePlayer.username}'s turn`}
+              >
+                <SkipForward className="h-3 w-3" />
+                <span>SKIP</span>
+              </button>
+            )}
+            {!gameState.isSpectator && (
+              <button
+                type="button"
+                onClick={toggleTurnSound}
+                className={`h-7 w-7 inline-flex items-center justify-center border transition-colors ${
+                  !soundMuted
+                    ? "border-[var(--primary)]/50 bg-[var(--primary)]/10 text-[var(--primary)]"
+                    : "border-[var(--border)] bg-[var(--background)] text-[var(--muted-foreground)]"
+                }`}
+                title={
+                  soundMuted
+                    ? "Turn alert sound muted (click to enable)"
+                    : "Turn alert sound enabled (click to mute)"
+                }
+              >
+                {soundMuted ? (
+                  <VolumeX className="h-3.5 w-3.5" />
+                ) : (
+                  <Volume2 className="h-3.5 w-3.5" />
+                )}
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={() => setShowSpectatorsList((prev) => !prev)}
+              className={`h-7 px-2 inline-flex items-center gap-1 text-[10px] font-semibold border transition-colors ${
+                showSpectatorsList
+                  ? "border-amber-500/60 bg-amber-500/15 text-amber-400"
+                  : "border-[var(--border)] bg-[var(--background)] text-[var(--muted-foreground)]"
+              }`}
+              title="Toggle spectator list"
+            >
+              <Eye className="h-3.5 w-3.5" />
+              <span className="tabular-nums">{spectators.length}</span>
+            </button>
+            <button
+              type="button"
+              onClick={onLeave}
+              className="h-7 px-2 inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider border border-rose-500/50 bg-rose-500/10 text-rose-400 hover:bg-rose-500/20 transition-colors"
+              title="Leave match"
+            >
+              <LogOut className="h-3 w-3" />
+              <span>LEAVE</span>
+            </button>
+          </div>
+        </div>
+
+        <div className="flex items-center justify-between lg:justify-end gap-2.5 pt-1.5 border-t border-[var(--border)]/60 lg:pt-0 lg:border-t-0">
+          <div className="flex items-center gap-2 min-w-0">
+            {activePlayer && (
+              <span className="px-2 py-0.5 border border-[var(--primary)]/60 bg-[var(--primary)]/10 text-[var(--primary)] text-[11px] font-semibold uppercase tracking-wider truncate max-w-[210px] sm:max-w-none">
+                TURN: {activePlayer.globalName || activePlayer.username}
+                {activePlayer.isSelf ? " (YOU)" : ""}
+              </span>
+            )}
+          </div>
+
           {secondsLeft !== null && (
             <span
-              className={`inline-flex items-center gap-1 tabular-nums font-bold ${secondsLeft <= 10 ? "text-rose-400" : "text-[var(--primary)]"
-                }`}
+              className={`inline-flex items-center gap-1 tabular-nums font-bold shrink-0 ${
+                secondsLeft <= 10 ? "text-rose-400" : "text-[var(--primary)]"
+              }`}
             >
               <Clock className="h-3.5 w-3.5" />
               {secondsLeft}s
             </span>
           )}
-        </div>
 
-        <div className="flex items-center gap-2">
-          {isHost && activePlayer && !activePlayer.isSelf && (
+          {/* DESKTOP ACTIONS */}
+          <div className="hidden lg:flex items-center gap-2 shrink-0">
+            {isHost && activePlayer && !activePlayer.isSelf && (
+              <button
+                type="button"
+                onClick={onForcePass}
+                className="h-8 px-2.5 inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider border border-amber-500/50 bg-amber-500/10 text-amber-400 hover:bg-amber-500/20 transition-colors"
+                title={`Host: skip ${activePlayer.globalName || activePlayer.username}'s turn`}
+              >
+                <SkipForward className="h-3.5 w-3.5" />
+                <span>SKIP TURN</span>
+              </button>
+            )}
+            {!gameState.isSpectator && (
+              <button
+                type="button"
+                onClick={toggleTurnSound}
+                className={`h-8 px-2.5 inline-flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-wider border transition-colors ${
+                  !soundMuted
+                    ? "border-[var(--primary)]/40 bg-[var(--primary)]/10 text-[var(--primary)]"
+                    : "border-[var(--border)] bg-[var(--background)] text-[var(--muted-foreground)] hover:text-[var(--foreground)]"
+                }`}
+                title={
+                  soundMuted
+                    ? "Turn alert sound muted (click to enable)"
+                    : "Turn alert sound enabled (click to mute)"
+                }
+              >
+                {soundMuted ? (
+                  <VolumeX className="h-3.5 w-3.5" />
+                ) : (
+                  <Volume2 className="h-3.5 w-3.5" />
+                )}
+                <span>{soundMuted ? "MUTED" : "SOUND"}</span>
+              </button>
+            )}
+
             <button
               type="button"
-              onClick={onForcePass}
-              className="h-8 px-2.5 inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider border border-amber-500/50 bg-amber-500/10 text-amber-400 hover:bg-amber-500/20 transition-colors"
-              title={`Host: skip ${activePlayer.globalName || activePlayer.username}'s turn`}
+              onClick={() => setShowSpectatorsList((prev) => !prev)}
+              className={`h-8 px-2.5 inline-flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-wider border transition-colors ${
+                showSpectatorsList
+                  ? "border-amber-500/60 bg-amber-500/15 text-amber-400"
+                  : "border-[var(--border)] bg-[var(--background)] text-[var(--muted-foreground)] hover:border-amber-500/40 hover:text-[var(--foreground)]"
+              }`}
+              title="Toggle spectator list"
             >
-              <SkipForward className="h-3.5 w-3.5" />
-              <span>SKIP TURN</span>
+              <Eye className="h-3.5 w-3.5" />
+              <span>SPECTATORS</span>
+              <span className="tabular-nums">({spectators.length})</span>
             </button>
-          )}
-          <button
-            type="button"
-            onClick={() => setShowSpectatorsList((prev) => !prev)}
-            className={`h-8 px-2.5 inline-flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-wider border transition-colors ${
-              showSpectatorsList
-                ? "border-amber-500/60 bg-amber-500/15 text-amber-400"
-                : "border-[var(--border)] bg-[var(--background)] text-[var(--muted-foreground)] hover:border-amber-500/40 hover:text-[var(--foreground)]"
-            }`}
-            title="Toggle spectator list"
-          >
-            <Eye className="h-3.5 w-3.5" />
-            <span className="hidden sm:inline">SPECTATORS</span>
-            <span className="tabular-nums">({spectators.length})</span>
-          </button>
 
-          <Button variant="ghost" size="sm" onClick={onLeave}>
-            <LogOut className="h-3.5 w-3.5" />
-            <span className="hidden sm:inline">LEAVE</span>
-          </Button>
+            <button
+              type="button"
+              onClick={onLeave}
+              className="h-8 px-2.5 inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider border border-rose-500/50 bg-rose-500/10 text-rose-400 hover:bg-rose-500/20 transition-colors"
+              title="Leave match"
+            >
+              <LogOut className="h-3.5 w-3.5" />
+              <span>LEAVE</span>
+            </button>
+          </div>
         </div>
       </div>
+
+      {/* TURN-START ALERT & INPUT INTERCEPT BANNER */}
+      {isMyTurn && (
+        <div
+          role="status"
+          aria-live="polite"
+          className={`border px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs transition-colors ${
+            turnInputLocked
+              ? "border-amber-500/60 bg-amber-500/10 text-amber-300"
+              : "border-[var(--primary)]/60 bg-[var(--primary)]/10 text-[var(--primary)]"
+          }`}
+        >
+          <div className="flex items-center gap-2 min-w-0">
+            {turnInputLocked ? (
+              <Lock className="h-4 w-4 shrink-0 text-amber-400" />
+            ) : (
+              <BellRing className="h-4 w-4 shrink-0" />
+            )}
+            <span className="font-bold uppercase tracking-wider">
+              {turnInputLocked
+                ? `YOUR TURN — INPUT PAUSED (${turnGuardSeconds}s)`
+                : "YOUR TURN — ASK A QUESTION, GUESS, OR PASS"}
+            </span>
+          </div>
+        </div>
+      )}
 
       {/* OPTIONAL COLLAPSIBLE SPECTATORS LIST */}
       {showSpectatorsList && (
@@ -685,14 +877,14 @@ export function GameTable({
                   <OperatorAutocomplete
                     selected={selectedOperator}
                     onSelect={setSelectedOperator}
-                    disabled={!isMyTurn}
+                    disabled={!isMyTurn || turnInputLocked}
                     resetSignal={guessResetCount}
                   />
                   <div className="flex gap-2 shrink-0">
                     <Button
                       size="md"
                       className="flex-1 sm:flex-none h-10 sm:h-9"
-                      disabled={!isMyTurn || !selectedOperator}
+                      disabled={!isMyTurn || turnInputLocked || !selectedOperator}
                       onClick={handleLockGuess}
                     >
                       GUESS
@@ -731,6 +923,7 @@ export function GameTable({
             gameState={gameState}
             roomMembers={roomMembers}
             currentUserId={currentUserId}
+            turnGuardSeconds={turnInputLocked ? turnGuardSeconds : 0}
             onSendChat={onSendChat}
             onSendSpectatorChat={onSendSpectatorChat}
             onAskQuestion={onAskQuestion}

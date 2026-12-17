@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   Check,
   CheckCircle2,
@@ -77,6 +77,14 @@ export function LobbyView({
   const [copied, setCopied] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const [copiedPassword, setCopiedPassword] = useState(false);
+  const lobbyFeedContainerRef = useRef<HTMLDivElement>(null);
+  const latestLobbyFeedId = lobbyFeed[lobbyFeed.length - 1]?.id ?? null;
+
+  useEffect(() => {
+    const el = lobbyFeedContainerRef.current;
+    if (!el || !latestLobbyFeedId) return;
+    el.scrollTo({ top: el.scrollHeight, behavior: "smooth" });
+  }, [latestLobbyFeedId]);
   const [rosterTab, setRosterTab] = useState<"players" | "spectators">(
     "players",
   );
@@ -223,8 +231,8 @@ export function LobbyView({
             <span className="text-[var(--primary)]">LOBBY // STAGING</span>
             <span
               className={`inline-flex items-center gap-1 px-2 py-0.5 border text-[10px] ${wsConnected
-                  ? "border-emerald-500/40 text-emerald-400 bg-emerald-500/10"
-                  : "border-amber-500/40 text-amber-400 bg-amber-500/10"
+                ? "border-emerald-500/40 text-emerald-400 bg-emerald-500/10"
+                : "border-amber-500/40 text-amber-400 bg-amber-500/10"
                 }`}
             >
               {wsConnected ? (
@@ -314,22 +322,20 @@ export function LobbyView({
                 <button
                   type="button"
                   onClick={() => setRosterTab("players")}
-                  className={`px-2.5 py-1 text-[11px] font-bold uppercase tracking-wider border transition-colors ${
-                    rosterTab === "players"
+                  className={`px-2.5 py-1 text-[11px] font-bold uppercase tracking-wider border transition-colors ${rosterTab === "players"
                       ? "border-[var(--primary)] bg-[var(--primary)]/15 text-[var(--primary)]"
                       : "border-[var(--border)] text-[var(--muted-foreground)] hover:text-[var(--foreground)]"
-                  }`}
+                    }`}
                 >
                   PLAYERS ({playerMembers.length} / {room.maxPlayers})
                 </button>
                 <button
                   type="button"
                   onClick={() => setRosterTab("spectators")}
-                  className={`inline-flex items-center gap-1.5 px-2.5 py-1 text-[11px] font-bold uppercase tracking-wider border transition-colors ${
-                    rosterTab === "spectators"
+                  className={`inline-flex items-center gap-1.5 px-2.5 py-1 text-[11px] font-bold uppercase tracking-wider border transition-colors ${rosterTab === "spectators"
                       ? "border-amber-500/60 bg-amber-500/15 text-amber-400"
                       : "border-[var(--border)] text-[var(--muted-foreground)] hover:text-[var(--foreground)]"
-                  }`}
+                    }`}
                 >
                   <Eye className="h-3 w-3" />
                   SPECTATORS ({spectatorMembers.length} / {maxSpectators})
@@ -393,8 +399,8 @@ export function LobbyView({
                       <div
                         key={member.userId}
                         className={`border px-3.5 py-2.5 flex items-center justify-between gap-3 text-xs ${isSelf
-                            ? "border-[var(--primary)]/50 bg-[var(--primary)]/5"
-                            : "border-[var(--border)] bg-[var(--background)]/60"
+                          ? "border-[var(--primary)]/50 bg-[var(--primary)]/5"
+                          : "border-[var(--border)] bg-[var(--background)]/60"
                           }`}
                       >
                         <div className="flex items-center gap-2.5 min-w-0">
@@ -473,8 +479,8 @@ export function LobbyView({
                       <div
                         key={member.userId}
                         className={`border px-3.5 py-2.5 flex items-center justify-between gap-3 text-xs ${isSelf
-                            ? "border-amber-500/50 bg-amber-500/5"
-                            : "border-[var(--border)] bg-[var(--background)]/60"
+                          ? "border-amber-500/50 bg-amber-500/5"
+                          : "border-[var(--border)] bg-[var(--background)]/60"
                           }`}
                       >
                         <div className="flex items-center gap-2.5 min-w-0">
@@ -559,13 +565,12 @@ export function LobbyView({
                               : c.name
                         }
                         aria-label={`Select ${c.name}`}
-                        className={`h-8 w-8 sm:h-6 sm:w-6 border transition-transform relative inline-flex items-center justify-center ${
-                          isMine
+                        className={`h-8 w-8 sm:h-6 sm:w-6 border transition-transform relative inline-flex items-center justify-center ${isMine
                             ? "border-white scale-110 ring-1 ring-[var(--primary)]"
                             : isTakenByOther
                               ? "border-[var(--border)] opacity-35 grayscale-[30%]"
                               : "border-white/20 hover:scale-110"
-                        }`}
+                          }`}
                         style={{ backgroundColor: c.hex }}
                       >
                         {isMine && (
@@ -681,11 +686,10 @@ export function LobbyView({
                         setEditName(e.target.value);
                         if (editNameError) setEditNameError(null);
                       }}
-                      className={`w-full h-9 px-2.5 bg-[var(--input)] border text-xs focus:outline-none ${
-                        editNameError
+                      className={`w-full h-9 px-2.5 bg-[var(--input)] border text-xs focus:outline-none ${editNameError
                           ? "border-red-500 focus:border-red-500"
                           : "border-[var(--border)] focus:border-[var(--primary)]"
-                      }`}
+                        }`}
                     />
                     {editNameError && (
                       <p className="text-[11px] text-red-400">
@@ -763,7 +767,9 @@ export function LobbyView({
                     >
                       <option value="">Off</option>
                       <option value="30">30s</option>
+                      <option value="45">45s</option>
                       <option value="60">60s</option>
+                      <option value="75">75s</option>
                       <option value="90">90s</option>
                       <option value="120">120s</option>
                     </select>
@@ -809,11 +815,10 @@ export function LobbyView({
                           key={r}
                           type="button"
                           onClick={() => toggleEditRarity(r)}
-                          className={`px-2.5 py-1 text-xs border ${
-                            active
+                          className={`px-2.5 py-1 text-xs border ${active
                               ? "border-[var(--primary)] bg-[var(--primary)]/15 text-[var(--primary)]"
                               : "border-[var(--border)] text-[var(--muted-foreground)]"
-                          }`}
+                            }`}
                         >
                           {r}★
                         </button>
@@ -832,11 +837,10 @@ export function LobbyView({
                           key={cls}
                           type="button"
                           onClick={() => toggleEditClass(cls)}
-                          className={`px-2 py-0.5 text-[11px] uppercase border ${
-                            active
+                          className={`px-2 py-0.5 text-[11px] uppercase border ${active
                               ? "border-[var(--primary)] bg-[var(--primary)]/15 text-[var(--primary)]"
                               : "border-[var(--border)] text-[var(--muted-foreground)]"
-                          }`}
+                            }`}
                         >
                           {cls}
                         </button>
@@ -905,7 +909,10 @@ export function LobbyView({
           <div className="px-4 py-3 border-b border-[var(--border)] text-xs font-bold uppercase tracking-wider">
             LOBBY COMMS
           </div>
-          <div className="flex-1 overflow-y-auto p-4 space-y-2 text-xs">
+          <div
+            ref={lobbyFeedContainerRef}
+            className="flex-1 overflow-y-auto overscroll-contain p-4 space-y-2 text-xs"
+          >
             {lobbyFeed.length === 0 ? (
               <p className="text-[var(--muted-foreground)]">
                 Channel open. Coordinate rules or invite friends while waiting.

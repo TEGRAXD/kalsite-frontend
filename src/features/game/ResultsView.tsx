@@ -64,31 +64,19 @@ export function ResultsView({
         </div>
 
         <div className="flex flex-col sm:flex-row flex-wrap items-stretch sm:items-center gap-2 w-full md:w-auto">
-          {isSpectator && !isHost ? (
-            <Button
-              variant="primary"
-              size="lg"
-              className="w-full sm:w-auto"
-              onClick={onLeave}
-            >
-              <ArrowLeft className="h-4 w-4" />
-              BACK TO ROOMS
-            </Button>
-          ) : (
+          {isHost ? (
             <>
-              {isHost && (
-                <Button
-                  size="lg"
-                  className="w-full sm:w-auto"
-                  disabled={rematching}
-                  onClick={onRematch}
-                >
-                  <RotateCcw className="h-4 w-4" />
-                  {rematching ? "SHUFFLING..." : "PLAY REMATCH"}
-                </Button>
-              )}
               <Button
-                variant={isHost ? "secondary" : "primary"}
+                size="lg"
+                className="w-full sm:w-auto"
+                disabled={rematching}
+                onClick={onRematch}
+              >
+                <RotateCcw className="h-4 w-4" />
+                {rematching ? "SHUFFLING..." : "PLAY REMATCH"}
+              </Button>
+              <Button
+                variant="secondary"
                 size="lg"
                 className="w-full sm:w-auto"
                 disabled={returningToLobby}
@@ -104,9 +92,19 @@ export function ResultsView({
                 onClick={onLeave}
               >
                 <LogOut className="h-4 w-4" />
-                EXIT
+                LEAVE
               </Button>
             </>
+          ) : (
+            <Button
+              variant="outline"
+              size="lg"
+              className="w-full sm:w-auto"
+              onClick={onLeave}
+            >
+              <LogOut className="h-4 w-4" />
+              {isSpectator ? "BACK TO ROOMS" : "LEAVE"}
+            </Button>
           )}
         </div>
       </div>
