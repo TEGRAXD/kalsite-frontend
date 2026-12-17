@@ -225,34 +225,46 @@ export function LobbyView({
   return (
     <div className="max-w-6xl mx-auto w-full px-3 sm:px-4 py-5 sm:py-8 space-y-5 sm:space-y-6">
       {/* HEADER */}
-      <div className="border border-[var(--border)] bg-[var(--card)] p-4 sm:p-5 flex flex-col md:flex-row md:items-center justify-between gap-4">
-        <div className="space-y-1">
-          <div className="flex items-center gap-2 text-[11px] uppercase tracking-widest">
-            <span className="text-[var(--primary)]">LOBBY // STAGING</span>
-            <span
-              className={`inline-flex items-center gap-1 px-2 py-0.5 border text-[10px] ${wsConnected
-                ? "border-emerald-500/40 text-emerald-400 bg-emerald-500/10"
-                : "border-amber-500/40 text-amber-400 bg-amber-500/10"
-                }`}
-            >
-              {wsConnected ? (
-                <>
-                  <Wifi className="h-3 w-3" /> LIVE
-                </>
-              ) : (
-                <>
-                  <WifiOff className="h-3 w-3" /> RECONNECTING
-                </>
-              )}
-            </span>
+      <div className="border border-[var(--border)] bg-[var(--card)] p-3.5 sm:p-5 flex flex-col md:flex-row md:items-center justify-between gap-3 sm:gap-4">
+        <div className="flex items-center justify-between md:block gap-2 min-w-0">
+          <div className="min-w-0 space-y-0.5 sm:space-y-1">
+            <div className="flex items-center gap-2 text-[10px] sm:text-[11px] uppercase tracking-widest">
+              <span className="text-[var(--primary)]">LOBBY</span>
+              <span
+                className={`inline-flex items-center gap-1 px-1.5 sm:px-2 py-0.5 border text-[10px] ${wsConnected
+                  ? "border-emerald-500/40 text-emerald-400 bg-emerald-500/10"
+                  : "border-amber-500/40 text-amber-400 bg-amber-500/10"
+                  }`}
+              >
+                {wsConnected ? (
+                  <>
+                    <Wifi className="h-3 w-3" /> LIVE
+                  </>
+                ) : (
+                  <>
+                    <WifiOff className="h-3 w-3" /> RECONNECTING
+                  </>
+                )}
+              </span>
+            </div>
+            <h1 className="text-lg sm:text-2xl font-bold truncate">{room.name}</h1>
           </div>
-          <h1 className="text-xl sm:text-2xl font-bold">{room.name}</h1>
+
+          <Button
+            variant="danger"
+            size="sm"
+            onClick={onLeaveRoom}
+            className="md:hidden shrink-0"
+          >
+            <LogOut className="h-3.5 w-3.5" />
+            LEAVE
+          </Button>
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
           {room.hasPassword && room.roomPassword && (
-            <div className="h-9 px-3 border border-[var(--border)] bg-[var(--background)] flex items-center gap-2 text-xs">
-              <span className="text-[var(--muted-foreground)] tracking-[0.15em]">
+            <div className="h-8 sm:h-9 px-2.5 sm:px-3 border border-[var(--border)] bg-[var(--background)] flex items-center gap-2 text-xs">
+              <span className="text-[var(--muted-foreground)] tracking-[0.12em]">
                 PASS:
               </span>
               <strong className="text-[var(--foreground)] tracking-wider">
@@ -293,7 +305,7 @@ export function LobbyView({
           <button
             type="button"
             onClick={copyCode}
-            className="h-9 px-3 border border-[var(--border)] bg-[var(--background)] hover:border-[var(--primary)] flex items-center gap-2 text-xs tracking-[0.2em]"
+            className="h-8 sm:h-9 px-2.5 sm:px-3 border border-[var(--border)] bg-[var(--background)] hover:border-[var(--primary)] flex items-center gap-2 text-xs tracking-[0.16em]"
           >
             <span className="text-[var(--muted-foreground)]">CODE:</span>
             <strong className="text-[var(--primary)]">{room.code}</strong>
@@ -305,7 +317,12 @@ export function LobbyView({
             )}
           </button>
 
-          <Button variant="danger" size="md" onClick={onLeaveRoom}>
+          <Button
+            variant="danger"
+            size="md"
+            onClick={onLeaveRoom}
+            className="hidden md:inline-flex"
+          >
             <LogOut className="h-3.5 w-3.5" />
             LEAVE
           </Button>
@@ -315,39 +332,37 @@ export function LobbyView({
       <div className="grid lg:grid-cols-12 gap-6">
         {/* MEMBERS + CONTROLS */}
         <div className="lg:col-span-7 space-y-4">
-          <div className="border border-[var(--border)] bg-[var(--card)] p-5 space-y-4">
+          <div className="border border-[var(--border)] bg-[var(--card)] p-3.5 sm:p-5 space-y-4">
             {/* ROSTER TABS + ROLE SWITCH */}
             <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border)] pb-3 text-xs">
-              <div className="flex items-center gap-1.5">
+              <div className="flex items-center gap-1.5 min-w-0">
                 <button
                   type="button"
                   onClick={() => setRosterTab("players")}
-                  className={`px-2.5 py-1 text-[11px] font-bold uppercase tracking-wider border transition-colors ${rosterTab === "players"
-                      ? "border-[var(--primary)] bg-[var(--primary)]/15 text-[var(--primary)]"
-                      : "border-[var(--border)] text-[var(--muted-foreground)] hover:text-[var(--foreground)]"
+                  className={`px-2 sm:px-2.5 py-1.5 text-[10px] sm:text-[11px] font-bold uppercase tracking-wider border whitespace-nowrap transition-colors ${rosterTab === "players"
+                    ? "border-[var(--primary)] bg-[var(--primary)]/15 text-[var(--primary)]"
+                    : "border-[var(--border)] text-[var(--muted-foreground)] hover:text-[var(--foreground)]"
                     }`}
                 >
-                  PLAYERS ({playerMembers.length} / {room.maxPlayers})
+                  PLAYERS ({playerMembers.length}/{room.maxPlayers})
                 </button>
                 <button
                   type="button"
                   onClick={() => setRosterTab("spectators")}
-                  className={`inline-flex items-center gap-1.5 px-2.5 py-1 text-[11px] font-bold uppercase tracking-wider border transition-colors ${rosterTab === "spectators"
-                      ? "border-amber-500/60 bg-amber-500/15 text-amber-400"
-                      : "border-[var(--border)] text-[var(--muted-foreground)] hover:text-[var(--foreground)]"
+                  className={`inline-flex items-center gap-1 px-2 sm:px-2.5 py-1.5 text-[10px] sm:text-[11px] font-bold uppercase tracking-wider border whitespace-nowrap transition-colors ${rosterTab === "spectators"
+                    ? "border-amber-500/60 bg-amber-500/15 text-amber-400"
+                    : "border-[var(--border)] text-[var(--muted-foreground)] hover:text-[var(--foreground)]"
                     }`}
                 >
-                  <Eye className="h-3 w-3" />
-                  SPECTATORS ({spectatorMembers.length} / {maxSpectators})
+                  <Eye className="h-3 w-3 shrink-0" />
+                  <span>SPECTATORS ({spectatorMembers.length}/{maxSpectators})</span>
                 </button>
               </div>
 
               {selfMember && (
                 selfIsSpectator ? (
-                  <Button
+                  <button
                     type="button"
-                    variant="outline"
-                    size="sm"
                     disabled={!canSwitchToPlayer}
                     onClick={() => {
                       onSwitchRole("player");
@@ -358,15 +373,14 @@ export function LobbyView({
                         ? "Move to the player side"
                         : "Player slots are full"
                     }
+                    className="h-7 px-2.5 inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider border border-[var(--primary)]/50 bg-[var(--primary)]/10 text-[var(--primary)] hover:bg-[var(--primary)]/20 disabled:opacity-45 transition-colors shrink-0"
                   >
                     <UserCheck className="h-3.5 w-3.5" />
-                    {canSwitchToPlayer ? "JOIN AS PLAYER" : "PLAYERS FULL"}
-                  </Button>
+                    <span>{canSwitchToPlayer ? "JOIN AS PLAYER" : "PLAYERS FULL"}</span>
+                  </button>
                 ) : (
-                  <Button
+                  <button
                     type="button"
-                    variant="ghost"
-                    size="sm"
                     disabled={!canSwitchToSpectator}
                     onClick={() => {
                       onSwitchRole("spectator");
@@ -377,10 +391,11 @@ export function LobbyView({
                         ? "Move to the spectator side"
                         : "Spectator slots are full"
                     }
+                    className="h-7 px-2.5 inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider border border-amber-500/50 bg-amber-500/10 text-amber-400 hover:bg-amber-500/20 disabled:opacity-45 transition-colors shrink-0"
                   >
                     <Eye className="h-3.5 w-3.5" />
-                    SPECTATE
-                  </Button>
+                    <span>SPECTATE</span>
+                  </button>
                 )
               )}
             </div>
@@ -566,10 +581,10 @@ export function LobbyView({
                         }
                         aria-label={`Select ${c.name}`}
                         className={`h-8 w-8 sm:h-6 sm:w-6 border transition-transform relative inline-flex items-center justify-center ${isMine
-                            ? "border-white scale-110 ring-1 ring-[var(--primary)]"
-                            : isTakenByOther
-                              ? "border-[var(--border)] opacity-35 grayscale-[30%]"
-                              : "border-white/20 hover:scale-110"
+                          ? "border-white scale-110 ring-1 ring-[var(--primary)]"
+                          : isTakenByOther
+                            ? "border-[var(--border)] opacity-35 grayscale-[30%]"
+                            : "border-white/20 hover:scale-110"
                           }`}
                         style={{ backgroundColor: c.hex }}
                       >
@@ -687,8 +702,8 @@ export function LobbyView({
                         if (editNameError) setEditNameError(null);
                       }}
                       className={`w-full h-9 px-2.5 bg-[var(--input)] border text-xs focus:outline-none ${editNameError
-                          ? "border-red-500 focus:border-red-500"
-                          : "border-[var(--border)] focus:border-[var(--primary)]"
+                        ? "border-red-500 focus:border-red-500"
+                        : "border-[var(--border)] focus:border-[var(--primary)]"
                         }`}
                     />
                     {editNameError && (
@@ -816,8 +831,8 @@ export function LobbyView({
                           type="button"
                           onClick={() => toggleEditRarity(r)}
                           className={`px-2.5 py-1 text-xs border ${active
-                              ? "border-[var(--primary)] bg-[var(--primary)]/15 text-[var(--primary)]"
-                              : "border-[var(--border)] text-[var(--muted-foreground)]"
+                            ? "border-[var(--primary)] bg-[var(--primary)]/15 text-[var(--primary)]"
+                            : "border-[var(--border)] text-[var(--muted-foreground)]"
                             }`}
                         >
                           {r}★
@@ -838,8 +853,8 @@ export function LobbyView({
                           type="button"
                           onClick={() => toggleEditClass(cls)}
                           className={`px-2 py-0.5 text-[11px] uppercase border ${active
-                              ? "border-[var(--primary)] bg-[var(--primary)]/15 text-[var(--primary)]"
-                              : "border-[var(--border)] text-[var(--muted-foreground)]"
+                            ? "border-[var(--primary)] bg-[var(--primary)]/15 text-[var(--primary)]"
+                            : "border-[var(--border)] text-[var(--muted-foreground)]"
                             }`}
                         >
                           {cls}

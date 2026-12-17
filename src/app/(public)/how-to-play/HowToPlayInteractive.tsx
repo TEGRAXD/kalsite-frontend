@@ -246,7 +246,7 @@ export function HowToPlayInteractive() {
       <section className="space-y-3">
         <div className="flex items-center justify-between gap-2">
           <p className="text-[11px] uppercase tracking-[0.2em] text-[var(--primary)] font-semibold">
-            INTERACTIVE DEMO // TRY A TURN
+            INTERACTIVE DEMO
           </p>
           <button
             type="button"
@@ -283,9 +283,8 @@ export function HowToPlayInteractive() {
                         {Array.from({ length: 3 }).map((_, i) => (
                           <Heart
                             key={i}
-                            className={`h-3 w-3 ${
-                              i < opp.lives ? "fill-current" : "opacity-25"
-                            }`}
+                            className={`h-3 w-3 ${i < opp.lives ? "fill-current" : "opacity-25"
+                              }`}
                           />
                         ))}
                       </span>
@@ -313,13 +312,12 @@ export function HowToPlayInteractive() {
 
               {/* YOUR PERSONAL CARD */}
               <div
-                className={`border bg-[var(--card)] transition-all ${
-                  status === "solved"
+                className={`border bg-[var(--card)] transition-all ${status === "solved"
                     ? "border-emerald-500/60"
                     : status === "eliminated"
                       ? "border-rose-500/50"
                       : "border-[var(--primary)] active-turn-card"
-                }`}
+                  }`}
                 style={{
                   borderLeftWidth: "4px",
                   borderLeftColor:
@@ -385,9 +383,8 @@ export function HowToPlayInteractive() {
                     {Array.from({ length: 3 }).map((_, i) => (
                       <Heart
                         key={i}
-                        className={`h-4 w-4 ${
-                          i < lives ? "fill-current" : "opacity-25"
-                        }`}
+                        className={`h-4 w-4 ${i < lives ? "fill-current" : "opacity-25"
+                          }`}
                       />
                     ))}
                   </div>
@@ -414,11 +411,10 @@ export function HowToPlayInteractive() {
                         type="button"
                         disabled={revealed}
                         onClick={() => handleGuessDemo(opt)}
-                        className={`h-9 px-2 text-xs font-semibold border transition-colors ${
-                          revealed && opt.correct
+                        className={`h-9 px-2 text-xs font-semibold border transition-colors ${revealed && opt.correct
                             ? "border-emerald-500 bg-emerald-500/15 text-emerald-400"
                             : "border-[var(--border)] bg-[var(--card)] hover:border-[var(--primary)] hover:text-[var(--primary)] disabled:opacity-50"
-                        }`}
+                          }`}
                       >
                         {opt.name}
                       </button>
@@ -426,11 +422,10 @@ export function HowToPlayInteractive() {
                   </div>
                   {lastFeedback && (
                     <p
-                      className={`text-xs pt-0.5 ${
-                        status === "solved"
+                      className={`text-xs pt-0.5 ${status === "solved"
                           ? "text-emerald-400"
                           : "text-amber-400"
-                      }`}
+                        }`}
                     >
                       {lastFeedback}
                     </p>
@@ -505,11 +500,10 @@ export function HowToPlayInteractive() {
                         type="button"
                         disabled={alreadyAsked || revealed}
                         onClick={() => handleAskDemo(q.id)}
-                        className={`px-2.5 py-1.5 text-[11px] border text-left transition-colors ${
-                          alreadyAsked
+                        className={`px-2.5 py-1.5 text-[11px] border text-left transition-colors ${alreadyAsked
                             ? "border-[var(--primary)]/40 bg-[var(--primary)]/10 text-[var(--primary)] opacity-60"
                             : "border-[var(--border)] bg-[var(--card)] hover:border-[var(--primary)] disabled:opacity-45"
-                        }`}
+                          }`}
                       >
                         {q.question}
                       </button>
@@ -537,11 +531,10 @@ export function HowToPlayInteractive() {
                 key={step.id}
                 type="button"
                 onClick={() => setActiveStepId(step.id)}
-                className={`p-3 border text-left transition-colors flex items-center gap-2.5 ${
-                  active
+                className={`p-3 border text-left transition-colors flex items-center gap-2.5 ${active
                     ? "border-[var(--primary)] bg-[var(--primary)]/10 text-[var(--primary)]"
                     : "border-[var(--border)] bg-[var(--card)] text-[var(--muted-foreground)] hover:text-[var(--foreground)]"
-                }`}
+                  }`}
               >
                 <Icon className="h-4 w-4 shrink-0" />
                 <div className="min-w-0">
@@ -710,9 +703,8 @@ export function HowToPlayInteractive() {
                 >
                   <span>{faq.q}</span>
                   <ChevronDown
-                    className={`h-4 w-4 shrink-0 text-[var(--muted-foreground)] transition-transform ${
-                      isOpen ? "rotate-180 text-[var(--primary)]" : ""
-                    }`}
+                    className={`h-4 w-4 shrink-0 text-[var(--muted-foreground)] transition-transform ${isOpen ? "rotate-180 text-[var(--primary)]" : ""
+                      }`}
                   />
                 </button>
                 {isOpen && (
