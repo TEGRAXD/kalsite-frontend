@@ -130,11 +130,10 @@ export function CreateRoomForm() {
                 if (nameError) setNameError(null);
               }}
               placeholder="Enter room name..."
-              className={`w-full h-10 px-3 bg-[var(--input)] border text-xs focus:outline-none ${
-                nameError
+              className={`w-full h-10 px-3 bg-[var(--input)] border text-xs focus:outline-none ${nameError
                   ? "border-red-500 focus:border-red-500"
                   : "border-[var(--border)] focus:border-[var(--primary)]"
-              }`}
+                }`}
             />
             {nameError && (
               <p className="text-[11px] text-red-400">{nameError}</p>
@@ -208,7 +207,9 @@ export function CreateRoomForm() {
             >
               <option value="">Disabled (No timer)</option>
               <option value="30">30 seconds</option>
+              <option value="45">45 seconds</option>
               <option value="60">60 seconds</option>
+              <option value="75">75 seconds</option>
               <option value="90">90 seconds</option>
               <option value="120">120 seconds</option>
             </select>
@@ -253,11 +254,10 @@ export function CreateRoomForm() {
                   key={r}
                   type="button"
                   onClick={() => toggleRarity(r)}
-                  className={`px-3 py-1.5 text-xs border ${
-                    active
+                  className={`px-3 py-1.5 text-xs border ${active
                       ? "border-[var(--primary)] bg-[var(--primary)]/15 text-[var(--primary)]"
                       : "border-[var(--border)] text-[var(--muted-foreground)]"
-                  }`}
+                    }`}
                 >
                   {r}★
                 </button>
@@ -276,11 +276,10 @@ export function CreateRoomForm() {
                   key={cls}
                   type="button"
                   onClick={() => toggleClass(cls)}
-                  className={`px-2.5 py-1 text-[11px] uppercase border ${
-                    active
+                  className={`px-2.5 py-1 text-[11px] uppercase border ${active
                       ? "border-[var(--primary)] bg-[var(--primary)]/15 text-[var(--primary)]"
                       : "border-[var(--border)] text-[var(--muted-foreground)]"
-                  }`}
+                    }`}
                 >
                   {cls}
                 </button>
