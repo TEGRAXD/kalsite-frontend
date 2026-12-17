@@ -249,16 +249,6 @@ export function LobbyView({
             </div>
             <h1 className="text-lg sm:text-2xl font-bold truncate">{room.name}</h1>
           </div>
-
-          <Button
-            variant="danger"
-            size="sm"
-            onClick={onLeaveRoom}
-            className="md:hidden shrink-0"
-          >
-            <LogOut className="h-3.5 w-3.5" />
-            LEAVE
-          </Button>
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
@@ -321,7 +311,6 @@ export function LobbyView({
             variant="danger"
             size="md"
             onClick={onLeaveRoom}
-            className="hidden md:inline-flex"
           >
             <LogOut className="h-3.5 w-3.5" />
             LEAVE
