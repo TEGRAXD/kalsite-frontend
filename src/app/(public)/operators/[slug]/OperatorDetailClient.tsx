@@ -31,9 +31,21 @@ interface ArtOption {
   subtitle: string | null;
   illustrator: string | null;
   imageUrl: string;
+  fallbackImageUrl: string;
   avatarUrl: string;
   isSkin: boolean;
   isDynamic: boolean;
+}
+
+/**
+ * Route local `/uploads/...` splash PNGs through Next.js Image Optimization so
+ * Sharp converts 5-10 MB PNGs to cached ~250-500 KB WebP/AVIF on demand.
+ */
+function toOptimizedArtUrl(rawUrl: string, width = 1200): string {
+  if (rawUrl.startsWith("/uploads/")) {
+    return `/_next/image?url=${encodeURIComponent(rawUrl)}&w=${width}&q=90`;
+  }
+  return resolveAssetUrl(rawUrl) ?? rawUrl;
 }
 
 interface AccentTheme {
@@ -309,7 +321,7 @@ export function OperatorDetailClient({
   const [togglingStatus, setTogglingStatus] = useState(false);
   const [lightboxOpen, setLightboxOpen] = useState(false);
   const [artLoaded, setArtLoaded] = useState(false);
-  const [artFailed, setArtFailed] = useState(false);
+  const [artFallbackStage, setArtFallbackStage] = useState<0 | 1 | 2>(0);
   const [artFraming, setArtFraming] = useState<"focus" | "fit">("focus");
   const [paletteAccent, setPaletteAccent] = useState<AccentTheme | null>(null);
 
@@ -325,7 +337,8 @@ export function OperatorDetailClient({
         title: "Default (Elite 1)",
         subtitle: "STANDARD ATTIRE",
         illustrator: op.illustrator ?? null,
-        imageUrl: resolveAssetUrl(op.e1ImageUrl) ?? op.e1ImageUrl,
+        imageUrl: toOptimizedArtUrl(op.e1ImageUrl, 1200),
+        fallbackImageUrl: resolveAssetUrl(op.e1ImageUrl) ?? op.e1ImageUrl,
         avatarUrl: baseAvatar,
         isSkin: false,
         isDynamic: false,
@@ -342,7 +355,8 @@ export function OperatorDetailClient({
         title: "Elite 2",
         subtitle: "PROMOTION ARTWORK",
         illustrator: op.illustrator ?? null,
-        imageUrl: resolveAssetUrl(op.e2ImageUrl) ?? op.e2ImageUrl,
+        imageUrl: toOptimizedArtUrl(op.e2ImageUrl, 1200),
+        fallbackImageUrl: resolveAssetUrl(op.e2ImageUrl) ?? op.e2ImageUrl,
         avatarUrl: resolveAssetUrl(e2AvatarRaw) ?? baseAvatar,
         isSkin: false,
         isDynamic: false,
@@ -356,7 +370,8 @@ export function OperatorDetailClient({
         title: skin.name,
         subtitle: skin.brand || "OUTFIT",
         illustrator: skin.illustrator ?? op.illustrator ?? null,
-        imageUrl: resolveAssetUrl(skin.imageUrl) ?? skin.imageUrl,
+        imageUrl: toOptimizedArtUrl(skin.imageUrl, 1200),
+        fallbackImageUrl: resolveAssetUrl(skin.imageUrl) ?? skin.imageUrl,
         avatarUrl: resolveAssetUrl(skin.avatarUrl) ?? baseAvatar,
         isSkin: true,
         isDynamic: skin.isDynamic,
@@ -371,6 +386,7 @@ export function OperatorDetailClient({
         subtitle: "DEFAULT",
         illustrator: op.illustrator ?? null,
         imageUrl: baseAvatar,
+        fallbackImageUrl: baseAvatar,
         avatarUrl: baseAvatar,
         isSkin: false,
         isDynamic: false,
@@ -404,8 +420,21 @@ export function OperatorDetailClient({
 
   useEffect(() => {
     setArtLoaded(false);
-    setArtFailed(false);
+    setArtFallbackStage(0);
   }, [activeArt?.imageUrl]);
+
+  const displayedArtSrc =
+    artFallbackStage === 0
+      ? activeArt.imageUrl
+      : artFallbackStage === 1
+        ? activeArt.fallbackImageUrl
+        : activeArt.avatarUrl;
+
+  function preloadArt(url: string) {
+    if (typeof window === "undefined") return;
+    const img = new window.Image();
+    img.src = url;
+  }
 
   useEffect(() => {
     if (!lightboxOpen) return;
@@ -730,7 +759,7 @@ export function OperatorDetailClient({
               className={`absolute top-0 bottom-0 right-0 left-9 sm:left-11 overflow-hidden flex items-center justify-center ${isDisabled ? "grayscale" : ""
                 }`}
             >
-              {!artLoaded && !artFailed && (
+              {!artLoaded && artFallbackStage < 2 && (
                 <div className="absolute inset-0 z-10 flex items-center justify-center">
                   <span className="px-3 py-1.5 text-[10px] font-bold uppercase tracking-widest border border-[var(--border)] bg-[var(--card)]/90 text-[var(--muted-foreground)]">
                     Loading artwork...
@@ -738,8 +767,8 @@ export function OperatorDetailClient({
                 </div>
               )}
               <img
-                key={activeArt.imageUrl}
-                src={artFailed ? baseAvatar : activeArt.imageUrl}
+                key={displayedArtSrc}
+                src={displayedArtSrc}
                 crossOrigin="anonymous"
                 alt={`${op.name} - ${activeArt.title}`}
                 onLoad={(e) => {
@@ -750,8 +779,15 @@ export function OperatorDetailClient({
                   }
                 }}
                 onError={() => {
-                  setArtFailed(true);
-                  setArtLoaded(true);
+                  if (
+                    artFallbackStage === 0 &&
+                    activeArt.fallbackImageUrl !== activeArt.imageUrl
+                  ) {
+                    setArtFallbackStage(1);
+                  } else {
+                    setArtFallbackStage(2);
+                    setArtLoaded(true);
+                  }
                 }}
                 style={{
                   transformOrigin: activeArtFraming.origin,
@@ -1041,6 +1077,7 @@ export function OperatorDetailClient({
                       key={item.id}
                       type="button"
                       onClick={() => setSelectedArtId(item.id)}
+                      onMouseEnter={() => preloadArt(item.imageUrl)}
                       className={`group shrink-0 w-[84px] border flex flex-col text-left transition-colors overflow-hidden bg-[var(--background)] ${selected
                         ? ""
                         : "border-[var(--border)] hover:border-[var(--primary)]/60"
@@ -1206,7 +1243,7 @@ export function OperatorDetailClient({
             )}
 
             <img
-              src={artFailed ? baseAvatar : activeArt.imageUrl}
+              src={displayedArtSrc}
               alt={`${op.name} - ${activeArt.title}`}
               className="max-h-full max-w-full object-contain select-none"
             />
