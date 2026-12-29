@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { JetBrains_Mono } from "next/font/google";
 import "./globals.css";
 import { ThemeProvider } from "@/components/ThemeProvider";
@@ -12,31 +12,55 @@ const jetbrainsMono = JetBrains_Mono({
   weight: ["400", "500", "600", "700"],
 });
 
-const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000";
+const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://kalsite.me";
+
+export const viewport: Viewport = {
+  themeColor: "#34d399",
+};
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
+  applicationName: "KAL'SITE",
   title: {
-    default: "KAL'SITE",
+    default: "KAL'SITE — Arknights Games, Operators & Tools",
     template: "%s | KAL'SITE",
   },
   description:
-    "Multipurpose Arknights web platform for games, records, and tools.",
+    "Arknights web hub: Guess Who Am I, Zoom Out, Who's That Operator, Operator index, and tools like Holemore (Weedy single push Highmore).",
+  keywords: [
+    "Arknights",
+    "Kal'site",
+    "Arknights games",
+    "Arknights Guess Who",
+    "Arknights Zoom Out",
+    "Who's That Operator",
+    "Arknights IS3",
+    "Weedy Highmore push calculator",
+    "Holemore",
+    "Arknights tools",
+    "Arknights operators",
+  ],
   icons: {
     icon: "/kaltsit-e1.png",
+    apple: "/kaltsit-e1.png",
+  },
+  robots: {
+    index: true,
+    follow: true,
   },
   openGraph: {
     type: "website",
+    url: "/",
     siteName: "KAL'SITE",
-    title: "KAL'SITE",
+    title: "Arknights Games, Operators & Tools",
     description:
-      "Multipurpose Arknights web platform for games, records, and tools.",
+      "Guess Who Am I, Zoom Out, Who's That Operator, Operator index, and tools like Holemore (Weedy single push Highmore).",
   },
   twitter: {
     card: "summary_large_image",
-    title: "KAL'SITE",
+    title: "KAL'SITE — Arknights Games, Operators & Tools",
     description:
-      "Multipurpose Arknights web platform for games, records, and tools.",
+      "Guess Who Am I, Zoom Out, Who's That Operator, Operator index, and tools like Holemore (Weedy single push Highmore).",
   },
 };
 
@@ -52,6 +76,19 @@ export default function RootLayout({
       suppressHydrationWarning
     >
       <body className="min-h-full flex flex-col font-mono bg-[var(--background)] text-[var(--foreground)] overflow-x-hidden">
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify({
+              "@context": "https://schema.org",
+              "@type": "WebSite",
+              name: "KAL'SITE",
+              url: siteUrl,
+              description:
+                "Arknights web hub for mini-games, Operator archive, and IS3 tactical tools.",
+            }),
+          }}
+        />
         <ThemeProvider
           attribute="class"
           defaultTheme="dark"

@@ -38,6 +38,8 @@ export function TopBar() {
     pathname.startsWith("/whos-that-operator");
   const operatorsActive =
     pathname === "/operators" || pathname.startsWith("/operators/");
+  const toolsActive =
+    pathname === "/tools" || pathname.startsWith("/tools/");
   const adminActive =
     pathname === "/admin" || pathname.startsWith("/admin/");
   const isAdmin =
@@ -45,17 +47,15 @@ export function TopBar() {
     user?.roleId === "super-administrator";
 
   const navLinkClass = (active: boolean) =>
-    `px-3 py-1.5 text-xs tracking-wider border transition-colors shrink-0 ${
-      active
-        ? "border-[var(--primary)] bg-[var(--primary)]/10 text-[var(--primary)]"
-        : "border-transparent text-[var(--muted-foreground)] hover:text-[var(--foreground)]"
+    `px-3 py-1.5 text-xs tracking-wider border transition-colors shrink-0 ${active
+      ? "border-[var(--primary)] bg-[var(--primary)]/10 text-[var(--primary)]"
+      : "border-transparent text-[var(--muted-foreground)] hover:text-[var(--foreground)]"
     }`;
 
   const mobileNavLinkClass = (active: boolean) =>
-    `w-full flex items-center gap-2 px-3 py-2.5 text-xs font-semibold tracking-wider border transition-colors ${
-      active
-        ? "border-[var(--primary)] bg-[var(--primary)]/10 text-[var(--primary)]"
-        : "border-transparent text-[var(--muted-foreground)] hover:text-[var(--foreground)] hover:bg-[var(--card)]"
+    `w-full flex items-center gap-2 px-3 py-2.5 text-xs font-semibold tracking-wider border transition-colors ${active
+      ? "border-[var(--primary)] bg-[var(--primary)]/10 text-[var(--primary)]"
+      : "border-transparent text-[var(--muted-foreground)] hover:text-[var(--foreground)] hover:bg-[var(--card)]"
     }`;
 
   return (
@@ -85,6 +85,10 @@ export function TopBar() {
 
             <Link href="/operators" className={navLinkClass(operatorsActive)}>
               OPERATORS
+            </Link>
+
+            <Link href="/tools" className={navLinkClass(toolsActive)}>
+              TOOLS
             </Link>
 
             {isAdmin && (
@@ -153,6 +157,10 @@ export function TopBar() {
               className={mobileNavLinkClass(operatorsActive)}
             >
               OPERATORS
+            </Link>
+
+            <Link href="/tools" className={mobileNavLinkClass(toolsActive)}>
+              TOOLS
             </Link>
 
             {isAdmin && (

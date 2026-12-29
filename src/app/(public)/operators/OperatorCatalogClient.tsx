@@ -458,7 +458,7 @@ export function OperatorCatalogClient({
                     {op.faction ? ` · ${op.faction}` : ""}
                   </p>
                   <div className="flex items-center gap-2 flex-wrap pt-0.5">
-                    <ClassBadge operatorClass={op.operatorClass} />
+                    <ClassBadge operatorClass={op.operatorClass} iconOnly />
                     <span className="text-[10px] text-[var(--muted-foreground)]">
                       {op.branch}
                     </span>

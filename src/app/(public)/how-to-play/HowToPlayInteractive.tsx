@@ -223,14 +223,13 @@ export function HowToPlayInteractive() {
       <header className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-[var(--border)] pb-5">
         <div className="space-y-1.5">
           <p className="text-[11px] uppercase tracking-[0.2em] text-[var(--primary)]">
-            GUIDE // {SYSTEM_NAME}
+            // {SYSTEM_NAME}
           </p>
           <h1 className="text-2xl sm:text-3xl font-bold tracking-tight">
             HOW TO PLAY
           </h1>
           <p className="text-xs sm:text-sm text-[var(--muted-foreground)]">
-            Everyone sees your Arknights Operator except you. Try the live mini
-            turn below.
+            Everyone sees your Operator except you.
           </p>
         </div>
 
@@ -313,10 +312,10 @@ export function HowToPlayInteractive() {
               {/* YOUR PERSONAL CARD */}
               <div
                 className={`border bg-[var(--card)] transition-all ${status === "solved"
-                    ? "border-emerald-500/60"
-                    : status === "eliminated"
-                      ? "border-rose-500/50"
-                      : "border-[var(--primary)] active-turn-card"
+                  ? "border-emerald-500/60"
+                  : status === "eliminated"
+                    ? "border-rose-500/50"
+                    : "border-[var(--primary)] active-turn-card"
                   }`}
                 style={{
                   borderLeftWidth: "4px",
@@ -373,7 +372,7 @@ export function HowToPlayInteractive() {
                         </div>
                       ) : (
                         <p className="text-[11px] text-[var(--muted-foreground)]">
-                          Ask clues on the right, then guess below!
+                          Ask clues, then guess!
                         </p>
                       )}
                     </div>
@@ -412,8 +411,8 @@ export function HowToPlayInteractive() {
                         disabled={revealed}
                         onClick={() => handleGuessDemo(opt)}
                         className={`h-9 px-2 text-xs font-semibold border transition-colors ${revealed && opt.correct
-                            ? "border-emerald-500 bg-emerald-500/15 text-emerald-400"
-                            : "border-[var(--border)] bg-[var(--card)] hover:border-[var(--primary)] hover:text-[var(--primary)] disabled:opacity-50"
+                          ? "border-emerald-500 bg-emerald-500/15 text-emerald-400"
+                          : "border-[var(--border)] bg-[var(--card)] hover:border-[var(--primary)] hover:text-[var(--primary)] disabled:opacity-50"
                           }`}
                       >
                         {opt.name}
@@ -423,8 +422,8 @@ export function HowToPlayInteractive() {
                   {lastFeedback && (
                     <p
                       className={`text-xs pt-0.5 ${status === "solved"
-                          ? "text-emerald-400"
-                          : "text-amber-400"
+                        ? "text-emerald-400"
+                        : "text-amber-400"
                         }`}
                     >
                       {lastFeedback}
@@ -501,8 +500,8 @@ export function HowToPlayInteractive() {
                         disabled={alreadyAsked || revealed}
                         onClick={() => handleAskDemo(q.id)}
                         className={`px-2.5 py-1.5 text-[11px] border text-left transition-colors ${alreadyAsked
-                            ? "border-[var(--primary)]/40 bg-[var(--primary)]/10 text-[var(--primary)] opacity-60"
-                            : "border-[var(--border)] bg-[var(--card)] hover:border-[var(--primary)] disabled:opacity-45"
+                          ? "border-[var(--primary)]/40 bg-[var(--primary)]/10 text-[var(--primary)] opacity-60"
+                          : "border-[var(--border)] bg-[var(--card)] hover:border-[var(--primary)] disabled:opacity-45"
                           }`}
                       >
                         {q.question}
@@ -519,7 +518,7 @@ export function HowToPlayInteractive() {
       {/* INTERACTIVE 4-STEP FLOW */}
       <section className="space-y-4">
         <p className="text-[11px] uppercase tracking-[0.2em] text-[var(--primary)] font-semibold">
-          MATCH FLOW // 01–04
+          FLOW
         </p>
 
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
@@ -532,8 +531,8 @@ export function HowToPlayInteractive() {
                 type="button"
                 onClick={() => setActiveStepId(step.id)}
                 className={`p-3 border text-left transition-colors flex items-center gap-2.5 ${active
-                    ? "border-[var(--primary)] bg-[var(--primary)]/10 text-[var(--primary)]"
-                    : "border-[var(--border)] bg-[var(--card)] text-[var(--muted-foreground)] hover:text-[var(--foreground)]"
+                  ? "border-[var(--primary)] bg-[var(--primary)]/10 text-[var(--primary)]"
+                  : "border-[var(--border)] bg-[var(--card)] text-[var(--muted-foreground)] hover:text-[var(--foreground)]"
                   }`}
               >
                 <Icon className="h-4 w-4 shrink-0" />
@@ -724,9 +723,6 @@ export function HowToPlayInteractive() {
           <h2 className="text-sm font-bold uppercase tracking-wider">
             READY TO PLAY?
           </h2>
-          <p className="text-xs text-[var(--muted-foreground)] mt-0.5">
-            Jump into Guess Who Am I or browse the Operator Index.
-          </p>
         </div>
         <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 w-full sm:w-auto">
           <Link href="/guess-who-am-i" className="w-full sm:w-auto">
@@ -735,11 +731,11 @@ export function HowToPlayInteractive() {
               <ArrowRight className="h-4 w-4" />
             </Button>
           </Link>
-          <Link href="/operators" className="w-full sm:w-auto">
+          {/* <Link href="/operators" className="w-full sm:w-auto">
             <Button variant="outline" size="md" className="w-full sm:w-auto">
               OPERATORS
             </Button>
-          </Link>
+          </Link> */}
         </div>
       </div>
     </div>

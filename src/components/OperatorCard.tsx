@@ -5,24 +5,73 @@ import { resolveAssetUrl } from "@/lib/constants";
 import type { PublicOperatorCard } from "@/lib/types";
 
 const CLASS_COLORS: Record<string, string> = {
-  Vanguard: "text-cyan-400 border-cyan-500/40 bg-cyan-500/10",
-  Guard: "text-rose-400 border-rose-500/40 bg-rose-500/10",
-  Defender: "text-amber-400 border-amber-500/40 bg-amber-500/10",
-  Sniper: "text-emerald-400 border-emerald-500/40 bg-emerald-500/10",
-  Caster: "text-violet-400 border-violet-500/40 bg-violet-500/10",
-  Medic: "text-teal-400 border-teal-500/40 bg-teal-500/10",
-  Supporter: "text-indigo-400 border-indigo-500/40 bg-indigo-500/10",
-  Specialist: "text-orange-400 border-orange-500/40 bg-orange-500/10",
+  Vanguard:
+    "text-cyan-800 border-cyan-700/40 bg-cyan-600/12 dark:text-cyan-400 dark:border-cyan-500/40 dark:bg-cyan-500/10",
+  Guard:
+    "text-rose-800 border-rose-700/40 bg-rose-600/12 dark:text-rose-400 dark:border-rose-500/40 dark:bg-rose-500/10",
+  Defender:
+    "text-amber-800 border-amber-700/40 bg-amber-600/12 dark:text-amber-400 dark:border-amber-500/40 dark:bg-amber-500/10",
+  Sniper:
+    "text-emerald-800 border-emerald-700/40 bg-emerald-600/12 dark:text-emerald-400 dark:border-emerald-500/40 dark:bg-emerald-500/10",
+  Caster:
+    "text-violet-800 border-violet-700/40 bg-violet-600/12 dark:text-violet-400 dark:border-violet-500/40 dark:bg-violet-500/10",
+  Medic:
+    "text-teal-800 border-teal-700/40 bg-teal-600/12 dark:text-teal-400 dark:border-teal-500/40 dark:bg-teal-500/10",
+  Supporter:
+    "text-indigo-800 border-indigo-700/40 bg-indigo-600/12 dark:text-indigo-400 dark:border-indigo-500/40 dark:bg-indigo-500/10",
+  Specialist:
+    "text-orange-800 border-orange-700/40 bg-orange-600/12 dark:text-orange-400 dark:border-orange-500/40 dark:bg-orange-500/10",
 };
 
 const RARITY_ACCENT: Record<number, string> = {
-  6: "text-orange-500",
-  5: "text-yellow-300",
-  4: "text-violet-400",
-  3: "text-sky-400",
-  2: "text-lime-400",
-  1: "text-zinc-400",
+  6: "text-orange-700 dark:text-orange-500",
+  5: "text-amber-600 dark:text-yellow-300",
+  4: "text-violet-700 dark:text-violet-400",
+  3: "text-sky-700 dark:text-sky-400",
+  2: "text-lime-700 dark:text-lime-400",
+  1: "text-slate-600 dark:text-zinc-400",
 };
+
+const CLASS_ICON_SLUGS: Record<string, string> = {
+  Vanguard: "vanguard",
+  Guard: "guard",
+  Defender: "defender",
+  Sniper: "sniper",
+  Caster: "caster",
+  Medic: "medic",
+  Supporter: "supporter",
+  Specialist: "specialist",
+};
+
+export function OperatorClassIcon({
+  operatorClass,
+  className = "h-3.5 w-3.5",
+}: {
+  operatorClass: string;
+  className?: string;
+}) {
+  const slug = CLASS_ICON_SLUGS[operatorClass];
+  if (!slug) return null;
+
+  const iconUrl = `/uploads/icons/class_${slug}.png`;
+
+  return (
+    <span
+      aria-hidden="true"
+      className={`inline-block shrink-0 bg-current ${className}`}
+      style={{
+        WebkitMaskImage: `url("${iconUrl}")`,
+        maskImage: `url("${iconUrl}")`,
+        WebkitMaskSize: "contain",
+        maskSize: "contain",
+        WebkitMaskRepeat: "no-repeat",
+        maskRepeat: "no-repeat",
+        WebkitMaskPosition: "center",
+        maskPosition: "center",
+      }}
+    />
+  );
+}
 
 export function OperatorPortraitBadge({
   operator,
@@ -103,15 +152,35 @@ export function RarityStars({ rarity }: { rarity: number }) {
   );
 }
 
-export function ClassBadge({ operatorClass }: { operatorClass: string }) {
+export function ClassBadge({
+  operatorClass,
+  iconOnly = false,
+}: {
+  operatorClass: string;
+  iconOnly?: boolean;
+}) {
   const color =
     CLASS_COLORS[operatorClass] ||
     "text-[var(--foreground)] border-[var(--border)] bg-[var(--secondary)]";
+
+  if (iconOnly) {
+    return (
+      <span
+        title={operatorClass}
+        aria-label={operatorClass}
+        className={`inline-flex items-center justify-center h-5 w-5 shrink-0 border ${color}`}
+      >
+        <OperatorClassIcon operatorClass={operatorClass} className="h-3.5 w-3.5" />
+      </span>
+    );
+  }
+
   return (
     <span
-      className={`inline-flex items-center px-1.5 py-0.5 text-[10px] uppercase tracking-wider border ${color}`}
+      className={`inline-flex items-center gap-1 px-1.5 py-0.5 text-[10px] uppercase tracking-wider border ${color}`}
     >
-      {operatorClass}
+      <OperatorClassIcon operatorClass={operatorClass} className="h-3 w-3" />
+      <span>{operatorClass}</span>
     </span>
   );
 }

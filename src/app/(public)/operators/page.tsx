@@ -9,9 +9,21 @@ import { OperatorSyncButton } from "./OperatorSyncButton";
 export const metadata: Metadata = {
   title: "Operator Index",
   description:
-    "Browse the searchable Arknights Operator pool available in Kal'site matches, including classes, rarities, and branches.",
+    "Browse and filter every playable Arknights Operator by class, branch, rarity, race, gender, and faction on Kal'site.",
   alternates: {
     canonical: "/operators",
+  },
+  openGraph: {
+    title: "Arknights Operator Index — Search by Class, Branch, Race & Faction",
+    description:
+      "Browse and filter the full playable Arknights Operator pool with artwork, classes, rarities, and faction emblems.",
+    url: "/operators",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Arknights Operator Index | KAL'SITE",
+    description:
+      "Browse and filter every playable Arknights Operator by class, branch, rarity, race, gender, and faction.",
   },
 };
 

@@ -18,6 +18,16 @@ export interface User {
   updatedAt?: string;
 }
 
+export interface OperatorSkin {
+  id: string;
+  name: string;
+  brand: string | null;
+  illustrator: string | null;
+  imageUrl: string;
+  avatarUrl: string;
+  isDynamic: boolean;
+}
+
 export interface Operator {
   id: string;
   name: string;
@@ -27,6 +37,8 @@ export interface Operator {
   rarity: number;
   operatorClass: string;
   branch: string;
+  classIconUrl?: string | null;
+  branchIconUrl?: string | null;
   position?: string | null;
   tags?: string[] | null;
   dpCost?: number | null;
@@ -42,6 +54,7 @@ export interface Operator {
   imageUrl: string;
   e1ImageUrl?: string | null;
   e2ImageUrl?: string | null;
+  skins?: OperatorSkin[];
   releaseOrder?: number | null;
   isEnabled?: boolean;
 }
@@ -55,6 +68,8 @@ export interface PublicOperatorCard {
   rarity: number;
   operatorClass: string;
   branch: string;
+  classIconUrl?: string | null;
+  branchIconUrl?: string | null;
   position?: string | null;
   tags?: string[] | null;
   dpCost?: number | null;
