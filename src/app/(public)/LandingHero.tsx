@@ -70,15 +70,11 @@ export function LandingHero() {
           <Image
             src="/kaltsit-esperanta-e2.webp"
             alt=""
-            width={3200}
-            height={3200}
+            width={1600}
+            height={1600}
             priority
             quality={90}
-            style={{
-              transformOrigin: "62% 48%",
-              transform: "translateY(3%) scale(3)",
-            }}
-            className="h-full w-full object-contain object-right opacity-[0.80] sm:opacity-[1] dark:opacity-[0.80] dark:sm:opacity-[1]"
+            className="h-full w-full object-contain object-right opacity-[1] dark:opacity-[1] dark:opacity-[1] origin-[52%_48%] translate-x-[15%] scale-[4] sm:origin-[62%_48%] sm:translate-y-[3%] sm:scale-[3.5] lg:origin-[80%_48%] lg:translate-y-[3%] lg:scale-[2.5]"
           />
         </div>
 
@@ -132,7 +128,7 @@ export function LandingHero() {
       </div>
 
       {/* BOTTOM INDEX STRIP */}
-      <div className="relative z-10 border-t border-[var(--border)] bg-[var(--card)]">
+      {/* <div className="relative z-10 border-t border-[var(--border)] bg-[var(--card)]">
         <div className="max-w-6xl mx-auto w-full grid grid-cols-1 md:grid-cols-12 divide-y md:divide-y-0 md:divide-x divide-[var(--border)]">
           <nav
             aria-label="Site sections"
@@ -172,7 +168,7 @@ export function LandingHero() {
             <ArrowUpRight className="h-3.5 w-3.5 shrink-0 text-[var(--muted-foreground)] group-hover:text-[var(--primary)]" />
           </Link>
         </div>
-      </div>
+      </div> */}
     </section>
   );
 }

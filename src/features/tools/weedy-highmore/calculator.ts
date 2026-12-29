@@ -167,9 +167,9 @@ export const DIFFICULTY_OPTIONS: ReadonlyArray<{
   label: string;
   modifiers: string;
 }> = [
-    { value: 0, label: "D0–6", modifiers: "Base stats" },
-    { value: 7, label: "D7–8", modifiers: "+15% SPD" },
-    { value: 18, label: "D9–18", modifiers: "+15% SPD · +15 ASPD" },
+    { value: 0, label: "D0-6", modifiers: "Base stats" },
+    { value: 7, label: "D7-8", modifiers: "+15% MVSPD" },
+    { value: 18, label: "D9-18", modifiers: "+15% MVSPD · +15 ASPD" },
   ];
 
 export const AUTO_ATK_OPTIONS: readonly AutoAtkCount[] = [1, 2, 3, 4, 5, 6];
