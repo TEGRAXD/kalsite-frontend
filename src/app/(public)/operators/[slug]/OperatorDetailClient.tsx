@@ -410,6 +410,7 @@ export function OperatorDetailClient({
   function preloadArt(url: string) {
     if (typeof window === "undefined") return;
     const img = new window.Image();
+    img.crossOrigin = "anonymous";
     img.src = url;
   }
 
