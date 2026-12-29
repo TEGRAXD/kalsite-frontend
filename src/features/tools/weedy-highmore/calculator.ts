@@ -29,6 +29,7 @@ export interface ExecutionStep {
   id: string;
   action: string;
   detail?: string;
+  note?: string;
   emphasis?: "cue" | "wait" | "pushback" | "activate" | "blockshift" | "normal";
   /** Auto-attack index (1..n) associated with this step, if any. */
   atkIndex?: number;
@@ -385,7 +386,7 @@ export function calculateWeedyTiming(input: WeedyCalcInput): WeedyCalcResult {
 
   const formulaSummary = [
     `v = ${speed.toFixed(4)} tiles/s   S = ${aspd}   I = ${attackCycleFrames} f   A = ${standingFrames} f   g = ${walkFrames} f`,
-    `W = ${cueDistanceTiles.toFixed(4)} × 30 ÷ ${speed.toFixed(4)} − 30 − ${n - 1} × ${walkFrames} = ${waitFramesRaw.toFixed(1)} frames (${waitSecondsRaw.toFixed(2)} s)`,
+    `W = ${cueDistanceTiles.toFixed(4)} × 30 / ${speed.toFixed(4)} − 30 − ${n - 1} × ${walkFrames} = ${waitFramesRaw.toFixed(1)} frames (${waitSecondsRaw.toFixed(2)} s)`,
     `Skill at ${skillTimeAfterDeploySec.toFixed(2)} s · E2 S3M3 ${modSpec.label}: ${weedySpAtActivation.toFixed(1)}/${WEEDY_S3_MAX_SP} SP (ready at ${weedyChargeSec.toFixed(1)} s · ${spSummaryTag})`,
   ].join("\n");
 
@@ -424,28 +425,29 @@ export function calculateWeedyTiming(input: WeedyCalcInput): WeedyCalcResult {
 
   const makeSkillStep = (endOffset?: number): ExecutionStep => {
     const parts: string[] = [];
+    let note: string | undefined;
     if (endOffset !== undefined) {
       parts.push(`Highmore should be ${describeTileOffset(endOffset)}.`);
     }
     parts.push(
-      `About ${skillTimeAfterDeploySec.toFixed(1)} s after deploying.`,
+      `About ${skillTimeAfterDeploySec.toFixed(1)}s after deploying.`,
     );
     if (spStatus === "late-window") {
-      parts.push(
-        `S3 charges ${weedySpShortSec.toFixed(1)} s late — still works if fired while Highmore is attacking.`,
-      );
+      parts.push(`S3 charges ${weedySpShortSec.toFixed(1)}s late.`);
+      note = "Still works if fired while Highmore is attacking.";
     } else if (spStatus === "too-late") {
       parts.push(
-        `S3 won't be ready in time (~${weedySpShortSec.toFixed(1)} s short without extra SP).`,
+        `S3 won't be ready in time (~${weedySpShortSec.toFixed(1)}s short without extra SP).`,
       );
     }
     if (cannonExpiredWarning) {
-      parts.push("The water cannon (20 s) may be gone.");
+      parts.push("The water cannon (20s) may be gone.");
     }
     return {
       id: "skill",
       action: `As Highmore's ${formatOrdinal(n)} auto atk starts, activate the skill.`,
       detail: parts.join(" "),
+      note,
       emphasis: "activate",
       atkIndex: n,
     };
@@ -473,7 +475,7 @@ export function calculateWeedyTiming(input: WeedyCalcInput): WeedyCalcResult {
 
       steps.push({
         id: "early-deploy",
-        action: `Deploy Weedy and the water cannon ${earlyFrames} ${frameWord} (~${earlySec} s) before the cue.`,
+        action: `Deploy Weedy and the water cannon ${earlyFrames} ${frameWord} (~${earlySec}s) before the cue.`,
         detail: `Weedy on B9 facing left; Water Cannon on B10 facing up. Deploying on the cue leaves Highmore ${earlyFrames}f past.`,
         emphasis: "wait",
       });
@@ -494,7 +496,7 @@ export function calculateWeedyTiming(input: WeedyCalcInput): WeedyCalcResult {
         kind: "early-deploy",
         badgeLabel: "EARLY DEPLOY",
         headline: `Deploy ${earlyFrames} ${frameWord} before the cue`,
-        summary: `Deploy ~${earlySec} s before the mark, then activate on Highmore's ${formatOrdinal(n)} auto atk.`,
+        summary: `Deploy ~${earlySec}s before the mark, then activate on Highmore's ${formatOrdinal(n)} auto atk.`,
         steps,
         markers,
         metrics,
@@ -504,7 +506,7 @@ export function calculateWeedyTiming(input: WeedyCalcInput): WeedyCalcResult {
 
     const w = Math.max(0, waitFramesRaw);
     const headline = needsWait
-      ? `Wait ${(w / 30).toFixed(1)} s, then deploy`
+      ? `Wait ${(w / 30).toFixed(1)}s, then deploy`
       : "Deploy at the cue";
     const summary = `Activate on Highmore's ${formatOrdinal(n)} auto atk.`;
 

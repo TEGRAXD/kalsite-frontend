@@ -3,8 +3,7 @@ import { HowToPlayInteractive } from "./HowToPlayInteractive";
 
 export const metadata: Metadata = {
   title: "How to Play",
-  description:
-    "Interactive guide and playable mini-turn demo for Guess Who Am I on Kal'site.",
+  description: "How to play Guess Who Am I on Kal'site.",
   alternates: {
     canonical: "/how-to-play",
   },

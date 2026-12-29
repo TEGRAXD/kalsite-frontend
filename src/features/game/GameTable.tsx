@@ -453,11 +453,10 @@ export function GameTable({
               <button
                 type="button"
                 onClick={toggleTurnSound}
-                className={`h-7 w-7 inline-flex items-center justify-center border transition-colors ${
-                  !soundMuted
+                className={`h-7 w-7 inline-flex items-center justify-center border transition-colors ${!soundMuted
                     ? "border-[var(--primary)]/50 bg-[var(--primary)]/10 text-[var(--primary)]"
                     : "border-[var(--border)] bg-[var(--background)] text-[var(--muted-foreground)]"
-                }`}
+                  }`}
                 title={
                   soundMuted
                     ? "Turn alert sound muted (click to enable)"
@@ -474,11 +473,10 @@ export function GameTable({
             <button
               type="button"
               onClick={() => setShowSpectatorsList((prev) => !prev)}
-              className={`h-7 px-2 inline-flex items-center gap-1 text-[10px] font-semibold border transition-colors ${
-                showSpectatorsList
+              className={`h-7 px-2 inline-flex items-center gap-1 text-[10px] font-semibold border transition-colors ${showSpectatorsList
                   ? "border-amber-500/60 bg-amber-500/15 text-amber-400"
                   : "border-[var(--border)] bg-[var(--background)] text-[var(--muted-foreground)]"
-              }`}
+                }`}
               title="Toggle spectator list"
             >
               <Eye className="h-3.5 w-3.5" />
@@ -508,9 +506,8 @@ export function GameTable({
 
           {secondsLeft !== null && (
             <span
-              className={`inline-flex items-center gap-1 tabular-nums font-bold shrink-0 ${
-                secondsLeft <= 10 ? "text-rose-400" : "text-[var(--primary)]"
-              }`}
+              className={`inline-flex items-center gap-1 tabular-nums font-bold shrink-0 ${secondsLeft <= 10 ? "text-rose-400" : "text-[var(--primary)]"
+                }`}
             >
               <Clock className="h-3.5 w-3.5" />
               {secondsLeft}s
@@ -534,11 +531,10 @@ export function GameTable({
               <button
                 type="button"
                 onClick={toggleTurnSound}
-                className={`h-8 px-2.5 inline-flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-wider border transition-colors ${
-                  !soundMuted
+                className={`h-8 px-2.5 inline-flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-wider border transition-colors ${!soundMuted
                     ? "border-[var(--primary)]/40 bg-[var(--primary)]/10 text-[var(--primary)]"
                     : "border-[var(--border)] bg-[var(--background)] text-[var(--muted-foreground)] hover:text-[var(--foreground)]"
-                }`}
+                  }`}
                 title={
                   soundMuted
                     ? "Turn alert sound muted (click to enable)"
@@ -557,11 +553,10 @@ export function GameTable({
             <button
               type="button"
               onClick={() => setShowSpectatorsList((prev) => !prev)}
-              className={`h-8 px-2.5 inline-flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-wider border transition-colors ${
-                showSpectatorsList
+              className={`h-8 px-2.5 inline-flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-wider border transition-colors ${showSpectatorsList
                   ? "border-amber-500/60 bg-amber-500/15 text-amber-400"
                   : "border-[var(--border)] bg-[var(--background)] text-[var(--muted-foreground)] hover:border-amber-500/40 hover:text-[var(--foreground)]"
-              }`}
+                }`}
               title="Toggle spectator list"
             >
               <Eye className="h-3.5 w-3.5" />
@@ -587,11 +582,10 @@ export function GameTable({
         <div
           role="status"
           aria-live="polite"
-          className={`border px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs transition-colors ${
-            turnInputLocked
+          className={`border px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs transition-colors ${turnInputLocked
               ? "border-amber-500/60 bg-amber-500/10 text-amber-300"
               : "border-[var(--primary)]/60 bg-[var(--primary)]/10 text-[var(--primary)]"
-          }`}
+            }`}
         >
           <div className="flex items-center gap-2 min-w-0">
             {turnInputLocked ? (
@@ -601,8 +595,8 @@ export function GameTable({
             )}
             <span className="font-bold uppercase tracking-wider">
               {turnInputLocked
-                ? `YOUR TURN — INPUT PAUSED (${turnGuardSeconds}s)`
-                : "YOUR TURN — ASK A QUESTION, GUESS, OR PASS"}
+                ? `YOUR TURN - INPUT PAUSED (${turnGuardSeconds}s)`
+                : "YOUR TURN - ASK A QUESTION, GUESS, OR PASS"}
             </span>
           </div>
         </div>
@@ -626,9 +620,8 @@ export function GameTable({
                 className="inline-flex items-center gap-1.5 px-2 py-0.5 border border-[var(--border)] bg-[var(--background)] text-[11px]"
               >
                 <span
-                  className={`h-1.5 w-1.5 rounded-full ${
-                    spec.isOnline ? "bg-emerald-400" : "bg-slate-500"
-                  }`}
+                  className={`h-1.5 w-1.5 rounded-full ${spec.isOnline ? "bg-emerald-400" : "bg-slate-500"
+                    }`}
                 />
                 <span>{spec.globalName || spec.username}</span>
                 {spec.userId === currentUserId && (
@@ -711,11 +704,10 @@ export function GameTable({
                 <button
                   type="button"
                   onClick={toggleHideAll}
-                  className={`inline-flex items-center gap-1.5 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider border transition-colors ${
-                    hideAllCards
+                  className={`inline-flex items-center gap-1.5 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider border transition-colors ${hideAllCards
                       ? "border-[var(--primary)] bg-[var(--primary)]/15 text-[var(--primary)]"
                       : "border-[var(--border)] bg-[var(--card)] text-[var(--muted-foreground)] hover:border-[var(--primary)] hover:text-[var(--foreground)]"
-                  }`}
+                    }`}
                   title="Hide or show all other player cards (saved for streamer mode)"
                 >
                   {hideAllCards ? (
@@ -756,11 +748,11 @@ export function GameTable({
                 <span>YOUR CARD</span>
                 <span>
                   {isMyTurn
-                    ? "YOUR TURN — ASK A QUESTION, GUESS, OR PASS"
+                    ? "YOUR TURN - ASK A QUESTION, GUESS, OR PASS"
                     : selfSolved
-                      ? "SOLVED — HELP OTHERS WITH CLUES"
+                      ? "SOLVED - HELP OTHERS WITH CLUES"
                       : selfEliminated
-                        ? "ELIMINATED — HELP OTHERS WITH CLUES"
+                        ? "ELIMINATED - HELP OTHERS WITH CLUES"
                         : `WAITING FOR ${activePlayer?.globalName || activePlayer?.username || "TURN"}`}
                 </span>
               </div>
@@ -897,7 +889,7 @@ export function GameTable({
                         disabled={!canPassThisTurn}
                         title={
                           isLastRemainingPlayer &&
-                          gameState.questionsAskedThisTurn === 0
+                            gameState.questionsAskedThisTurn === 0
                             ? "Ask a question first before passing as the last player remaining"
                             : "Pass your turn"
                         }

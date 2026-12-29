@@ -3,24 +3,24 @@ import { LandingHero } from "./LandingHero";
 
 export const metadata: Metadata = {
   title: {
-    absolute: "KAL'SITE — Arknights Games, Operators & Tools",
+    absolute: "KAL'SITE",
   },
   description:
-    "Arknights web hub: Guess Who Am I, Zoom Out, Who's That Operator, Operator index, and tools like Holemore (Weedy single push Highmore).",
+    "Unofficial fan-made web for Arknights mini-games and utilities.",
   alternates: {
     canonical: "/",
   },
   openGraph: {
-    title: "Arknights Games, Operators & Tools",
+    title: "KAL'SITE",
     description:
-      "Guess Who Am I, Zoom Out, Who's That Operator, Operator index, and tools like Holemore (Weedy single push Highmore).",
+      "Unofficial fan-made web for Arknights mini-games and utilities.",
     url: "/",
   },
   twitter: {
     card: "summary_large_image",
-    title: "KAL'SITE — Arknights Games, Operators & Tools",
+    title: "KAL'SITE",
     description:
-      "Guess Who Am I, Zoom Out, Who's That Operator, Operator index, and tools like Holemore (Weedy single push Highmore).",
+      "Unofficial fan-made web for Arknights mini-games and utilities.",
   },
 };
 

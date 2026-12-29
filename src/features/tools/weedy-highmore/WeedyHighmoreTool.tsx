@@ -614,7 +614,7 @@ export function WeedyHighmoreTool({ videos = [] }: WeedyHighmoreToolProps) {
           </div>
         </div>
 
-        {/* BOTTOM ROW: Dynamic Auto Atk (`n`) — fixed-width buttons so changing difficulty never jumps or blinks */}
+        {/* BOTTOM ROW: Dynamic Auto Atk (`n`) - fixed-width buttons so changing difficulty never jumps or blinks */}
         {!plan.isInvalid && (
           <div className="border-t border-[var(--border)] bg-[var(--muted)]/35 px-3.5 py-2.5 flex flex-col sm:flex-row sm:items-center gap-2.5">
             <div className="flex items-center justify-between sm:block shrink-0 sm:w-24">
@@ -689,7 +689,7 @@ export function WeedyHighmoreTool({ videos = [] }: WeedyHighmoreToolProps) {
         )}
       </section>
 
-      {/* PRIMARY WORKSPACE — Map Stage (left 7 cols) + Outcome & Execution Steps (right 5 cols) */}
+      {/* PRIMARY WORKSPACE - Map Stage (left 7 cols) + Outcome & Execution Steps (right 5 cols) */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         <div className="lg:col-span-7 min-w-0">
           <StageMap
@@ -701,7 +701,7 @@ export function WeedyHighmoreTool({ videos = [] }: WeedyHighmoreToolProps) {
         </div>
 
         <div className="lg:col-span-5 min-w-0 space-y-5">
-          {/* Outcome Box — Clean instruction only, no raw telemetry data */}
+          {/* Outcome Box - Clean instruction only, no raw telemetry data */}
           <section
             aria-live="polite"
             className={`border ${tone.panel} p-4 sm:p-5 space-y-3`}
@@ -751,7 +751,7 @@ export function WeedyHighmoreTool({ videos = [] }: WeedyHighmoreToolProps) {
                         <p className="text-[var(--foreground)]">
                           About{" "}
                           <strong>
-                            {result.metrics.weedySpShortSec.toFixed(1)} s
+                            {result.metrics.weedySpShortSec.toFixed(1)}s
                           </strong>{" "}
                           short on SP. Pick a later auto atk, add +SP buffs, or
                           use Block.
@@ -769,7 +769,7 @@ export function WeedyHighmoreTool({ videos = [] }: WeedyHighmoreToolProps) {
                       <div className="space-y-0.5 text-[11px] leading-relaxed">
                         <p className="font-bold text-[var(--warning)]">
                           Skill charges{" "}
-                          {result.metrics.weedySpShortSec.toFixed(1)} s late
+                          {result.metrics.weedySpShortSec.toFixed(1)}s late
                         </p>
                         <p className="text-[var(--foreground)]">
                           Activate S3 while Highmore is still attacking.
@@ -789,7 +789,7 @@ export function WeedyHighmoreTool({ videos = [] }: WeedyHighmoreToolProps) {
                           Water cannon may expire
                         </p>
                         <p className="text-[var(--foreground)]">
-                          Highmore arrives after 20 s, so the cannon could
+                          Highmore arrives after 20s, so the cannon could
                           disappear before the push.
                         </p>
                       </div>
@@ -853,6 +853,11 @@ export function WeedyHighmoreTool({ videos = [] }: WeedyHighmoreToolProps) {
                             {step.detail}
                           </p>
                         )}
+                        {step.note && (
+                          <p className="text-[11px] text-[var(--warning)] leading-relaxed pt-0.5">
+                            {step.note}
+                          </p>
+                        )}
                       </div>
                     </li>
                   );
@@ -866,7 +871,7 @@ export function WeedyHighmoreTool({ videos = [] }: WeedyHighmoreToolProps) {
       {/* VIDEO EXAMPLES */}
       <VideoExamples videos={videos} />
 
-      {/* BOTTOM REFERENCE DECK — Collapsible Formulas & Sources + Recommended Matrix */}
+      {/* BOTTOM REFERENCE DECK- Collapsible Formulas & Sources + Recommended Matrix */}
       <div className="space-y-3">
         {/* Formulas & Sources */}
         <section className="border border-[var(--border)] bg-[var(--card)]">
@@ -892,7 +897,7 @@ export function WeedyHighmoreTool({ videos = [] }: WeedyHighmoreToolProps) {
               {result.metrics && (
                 <div className="space-y-2">
                   <h3 className="text-[11px] font-bold uppercase tracking-wider text-[var(--muted-foreground)]">
-                    Formula Used (30 frames = 1 s)
+                    Formula Used (30 frames = 1s)
                   </h3>
                   <div className="border border-[var(--border)] overflow-x-auto">
                     <table className="w-full text-left border-collapse text-[11px] tabular-nums">
@@ -932,10 +937,10 @@ export function WeedyHighmoreTool({ videos = [] }: WeedyHighmoreToolProps) {
                         </tr>
                         <tr>
                           <td className="py-2 px-3 text-[var(--muted-foreground)] whitespace-nowrap">
-                            I = round(15000 ÷ S)
+                            I = round(15000 / S)
                           </td>
                           <td className="py-2 px-3 text-[var(--foreground)]">
-                            round(15000 ÷ {result.metrics.aspd}) ={" "}
+                            round(15000 / {result.metrics.aspd}) ={" "}
                             <strong className="text-[var(--primary)]">
                               {result.metrics.attackCycleFrames} frames
                             </strong>
@@ -955,10 +960,10 @@ export function WeedyHighmoreTool({ videos = [] }: WeedyHighmoreToolProps) {
                         </tr>
                         <tr>
                           <td className="py-2 px-3 text-[var(--muted-foreground)] whitespace-nowrap">
-                            D = walk frames × 0.2875 ÷ 30
+                            D = walk frames × 0.2875 / 30
                           </td>
                           <td className="py-2 px-3 text-[var(--foreground)]">
-                            {caerulaArbor ? "126" : "114"} × 0.2875 ÷ 30 ={" "}
+                            {caerulaArbor ? "126" : "114"} × 0.2875 / 30 ={" "}
                             <strong className="text-[var(--primary)]">
                               {result.metrics.cueDistanceTiles.toFixed(4)} tiles
                             </strong>
@@ -966,7 +971,7 @@ export function WeedyHighmoreTool({ videos = [] }: WeedyHighmoreToolProps) {
                         </tr>
                         <tr>
                           <td className="py-2 px-3 text-[var(--muted-foreground)] whitespace-nowrap">
-                            W = (D × 30 ÷ v) − 30 − (n − 1) × g
+                            W = (D × 30 / v) − 30 − (n − 1) × g
                           </td>
                           <td className="py-2 px-3 text-[var(--foreground)]">
                             {activeSelection === "block" ? (
@@ -976,13 +981,13 @@ export function WeedyHighmoreTool({ videos = [] }: WeedyHighmoreToolProps) {
                             ) : (
                               <>
                                 ({result.metrics.cueDistanceTiles.toFixed(4)} ×
-                                30 ÷ {result.metrics.speed.toFixed(4)}) − 30 − (
+                                30 / {result.metrics.speed.toFixed(4)}) − 30 − (
                                 {activeSelection} − 1) ×{" "}
                                 {result.metrics.walkFrames} ={" "}
                                 <strong className="text-[var(--primary)]">
                                   {Math.round(result.metrics.waitFramesRaw)}{" "}
                                   frames (
-                                  {result.metrics.waitSecondsRaw.toFixed(1)} s)
+                                  {result.metrics.waitSecondsRaw.toFixed(1)}s)
                                 </strong>
                               </>
                             )}
@@ -1000,7 +1005,7 @@ export function WeedyHighmoreTool({ videos = [] }: WeedyHighmoreToolProps) {
                             / {WEEDY_S3_MAX_SP} SP, +1/s + 1/
                             {getWeedyModXSpec(weedyModX).intervalSec}s cannon ={" "}
                             <strong className="text-[var(--primary)]">
-                              {result.metrics.weedyChargeSec.toFixed(1)} s
+                              {result.metrics.weedyChargeSec.toFixed(1)}s
                             </strong>
                           </td>
                         </tr>
@@ -1239,13 +1244,11 @@ export function WeedyHighmoreTool({ videos = [] }: WeedyHighmoreToolProps) {
                           <p>
                             Starts at 20 out of 33 SP with +1 SP per second
                             natural regen, plus extra SP from an adjacent water
-                            cannon (every 3 s at Lv1, 2.5 s at Lv2, or 2 s at
-                            Lv3).
+                            cannon (every 3s at Lv1, 2.5s at Lv2, or 2s at Lv3).
                           </p>
                           <p className="text-[var(--muted-foreground)]">
-                            Reaches 33 SP in 10 s (Lv1 and Lv2) or 9 s (Lv3)
-                            before Initial SP buffs. The water cannon lasts 20
-                            seconds.
+                            Reaches 33 SP in 10s (Lv1 and Lv2) or 9s (Lv3)
+                            before Initial SP buffs. The water cannon lasts 20s.
                           </p>
                         </td>
                         <td className="py-2.5 px-3 text-[var(--muted-foreground)] whitespace-nowrap align-top">
@@ -1326,13 +1329,13 @@ export function WeedyHighmoreTool({ videos = [] }: WeedyHighmoreToolProps) {
                             }`}
                         >
                           <td className="py-2 px-3">
-                            {rowCond.caerulaArbor ? "Yes" : "—"}
+                            {rowCond.caerulaArbor ? "Yes" : "-"}
                           </td>
                           <td className="py-2 px-3">
-                            {rowCond.painfulHappiness ? "Yes" : "—"}
+                            {rowCond.painfulHappiness ? "Yes" : "-"}
                           </td>
                           <td className="py-2 px-3">
-                            {rowCond.paralysisCancels ? "Yes" : "—"}
+                            {rowCond.paralysisCancels ? "Yes" : "-"}
                           </td>
                           <td className="py-2 px-3 text-center font-bold">
                             {recommended === "block"

@@ -77,13 +77,6 @@ function VideoCard({ video }: { video: ResolvedHolemoreVideo }) {
               {video.tag}
             </span>
           )}
-
-          <span
-            aria-hidden="true"
-            className="absolute bottom-2 right-2 h-7 w-7 border border-[var(--border)] bg-[#141920]/85 text-white flex items-center justify-center group-hover:border-[var(--primary)] group-hover:bg-[var(--primary)] group-hover:text-[var(--primary-foreground)] transition-colors"
-          >
-            <Play className="h-3.5 w-3.5 fill-current" />
-          </span>
         </div>
 
         <div className="px-3 pt-3 pb-2">

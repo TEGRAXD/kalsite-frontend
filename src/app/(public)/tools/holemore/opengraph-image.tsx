@@ -1,7 +1,7 @@
 import { ImageResponse } from "next/og";
 
 export const runtime = "nodejs";
-export const alt = "HOLEMORE — Weedy single push Highmore";
+export const alt = "Holemore · Weedy single push Highmore";
 export const size = {
   width: 1200,
   height: 630,

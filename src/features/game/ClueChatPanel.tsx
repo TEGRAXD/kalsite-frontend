@@ -224,8 +224,8 @@ export function ClueChatPanel({
       {/* PLAYER CHAT BOX */}
       <div
         className={`border border-[var(--border)] bg-[var(--card)] flex flex-col ${isSpectator
-            ? "h-[300px] sm:h-[340px]"
-            : "h-[calc(100dvh-235px)] min-h-[380px] max-h-[560px] lg:h-[540px]"
+          ? "h-[300px] sm:h-[340px]"
+          : "h-[calc(100dvh-235px)] min-h-[380px] max-h-[560px] lg:h-[540px]"
           }`}
       >
         <div className="px-3 py-2 border-b border-[var(--border)] flex items-center justify-between gap-2 text-[10px] uppercase tracking-wider">
@@ -234,8 +234,8 @@ export function ClueChatPanel({
               type="button"
               onClick={() => setPanelTab("chat")}
               className={`px-2 py-1 inline-flex items-center gap-1 font-bold border transition-colors ${panelTab === "chat"
-                  ? "border-[var(--primary)] bg-[var(--primary)]/15 text-[var(--primary)]"
-                  : "border-transparent text-[var(--muted-foreground)] hover:text-[var(--foreground)]"
+                ? "border-[var(--primary)] bg-[var(--primary)]/15 text-[var(--primary)]"
+                : "border-transparent text-[var(--muted-foreground)] hover:text-[var(--foreground)]"
                 }`}
             >
               <MessageSquare className="h-3 w-3" />
@@ -245,8 +245,8 @@ export function ClueChatPanel({
               type="button"
               onClick={() => setPanelTab("questions")}
               className={`px-2 py-1 inline-flex items-center gap-1 font-bold border transition-colors ${panelTab === "questions"
-                  ? "border-[var(--primary)] bg-[var(--primary)]/15 text-[var(--primary)]"
-                  : "border-transparent text-[var(--muted-foreground)] hover:text-[var(--foreground)]"
+                ? "border-[var(--primary)] bg-[var(--primary)]/15 text-[var(--primary)]"
+                : "border-transparent text-[var(--muted-foreground)] hover:text-[var(--foreground)]"
                 }`}
             >
               <HelpCircle className="h-3 w-3" />
@@ -281,8 +281,8 @@ export function ClueChatPanel({
                     disabled={myAnswer?.value === ans}
                     onClick={() => onAnswerQuestion(activeQ.id, ans)}
                     className={`flex-1 h-9 sm:h-7 text-[10px] font-bold uppercase tracking-wider border transition-colors ${myAnswer?.value === ans
-                        ? "border-[var(--primary)] bg-[var(--primary)] text-[var(--primary-foreground)]"
-                        : "border-[var(--border)] bg-[var(--card)] hover:border-[var(--primary)]"
+                      ? "border-[var(--primary)] bg-[var(--primary)] text-[var(--primary-foreground)]"
+                      : "border-[var(--border)] bg-[var(--card)] hover:border-[var(--primary)]"
                       }`}
                   >
                     {ans === "unsure" ? "NOT SURE" : ans}
@@ -330,8 +330,8 @@ export function ClueChatPanel({
                     type="button"
                     onClick={() => setQuestionFilter("mine")}
                     className={`px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider transition-colors ${questionFilter === "mine"
-                        ? "bg-[var(--primary)]/15 text-[var(--primary)]"
-                        : "text-[var(--muted-foreground)] hover:text-[var(--foreground)]"
+                      ? "bg-[var(--primary)]/15 text-[var(--primary)]"
+                      : "text-[var(--muted-foreground)] hover:text-[var(--foreground)]"
                       }`}
                   >
                     MY QUESTIONS ({myQuestionsCount})
@@ -340,8 +340,8 @@ export function ClueChatPanel({
                     type="button"
                     onClick={() => setQuestionFilter("all")}
                     className={`px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider transition-colors ${questionFilter === "all"
-                        ? "bg-[var(--primary)]/15 text-[var(--primary)]"
-                        : "text-[var(--muted-foreground)] hover:text-[var(--foreground)]"
+                      ? "bg-[var(--primary)]/15 text-[var(--primary)]"
+                      : "text-[var(--muted-foreground)] hover:text-[var(--foreground)]"
                       }`}
                   >
                     ALL ({questionLog.length})
@@ -476,12 +476,12 @@ export function ClueChatPanel({
                 <div
                   key={item.id}
                   className={`leading-relaxed break-words ${item.type === "clue"
-                      ? "border-l-2 border-[var(--primary)] pl-2.5 py-0.5 bg-[var(--primary)]/5"
-                      : item.type === "question"
-                        ? "border-l-2 border-amber-400/70 pl-2.5 py-0.5 bg-amber-500/5"
-                        : item.type === "guess"
-                          ? "border-l-2 border-amber-400 pl-2.5 py-1 bg-[var(--secondary)]/60"
-                          : ""
+                    ? "border-l-2 border-[var(--primary)] pl-2.5 py-0.5 bg-[var(--primary)]/5"
+                    : item.type === "question"
+                      ? "border-l-2 border-amber-400/70 pl-2.5 py-0.5 bg-amber-500/5"
+                      : item.type === "guess"
+                        ? "border-l-2 border-amber-400 pl-2.5 py-1 bg-[var(--secondary)]/60"
+                        : ""
                     }`}
                 >
                   <span
@@ -534,7 +534,7 @@ export function ClueChatPanel({
                   >
                     {turnLocked && <Lock className="h-3 w-3" />}
                     {turnLocked
-                      ? `YOUR TURN — READY IN ${turnGuardSeconds}s`
+                      ? `YOUR TURN - READY IN ${turnGuardSeconds}s`
                       : "YOUR TURN"}
                   </span>
                   <span>
@@ -550,11 +550,11 @@ export function ClueChatPanel({
                   onChange={(e) => setInputText(e.target.value)}
                   placeholder={
                     turnLocked
-                      ? `Turn started — input unlocked in ${turnGuardSeconds}s...`
+                      ? `Turn started - input unlocked in ${turnGuardSeconds}s...`
                       : isMyTurn
                         ? canSend
                           ? "Ask a question about your Operator..."
-                          : "Question limit reached — guess or pass"
+                          : "Question limit reached - guess or pass"
                         : "Chat or give a clue..."
                   }
                   maxLength={isMyTurn ? 240 : 400}
@@ -573,7 +573,7 @@ export function ClueChatPanel({
         )}
       </div>
 
-      {/* SPECTATOR CHAT BOX (VISIBLE ONLY TO SPECTATORS — HIDDEN SERVER-SIDE FROM PLAYERS) */}
+      {/* SPECTATOR CHAT BOX (VISIBLE ONLY TO SPECTATORS - HIDDEN SERVER-SIDE FROM PLAYERS) */}
       {isSpectator && (
         <div className="border border-amber-500/40 bg-[var(--card)] flex flex-col h-[260px]">
           <div className="px-3.5 py-2.5 border-b border-amber-500/30 bg-amber-500/5 flex items-center justify-between text-[10px] uppercase tracking-wider">

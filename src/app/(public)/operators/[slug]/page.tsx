@@ -23,7 +23,7 @@ export async function generateMetadata({
   const displayName = formatOperatorName(op);
   return {
     title: `${displayName} (${op.rarity}★ ${op.operatorClass})`,
-    description: `${displayName} (${op.cnName}) — ${op.rarity}★ ${op.operatorClass} (${op.branch}) in Kal'site.`,
+    description: `${displayName} (${op.cnName}), ${op.rarity}★ ${op.operatorClass} (${op.branch}) on Kal'site.`,
     alternates: {
       canonical: `/operators/${op.slug}`,
     },

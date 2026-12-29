@@ -366,7 +366,7 @@ export function OperatorSyncManager() {
 
               <div className="space-y-1.5">
                 <label className="text-[11px] uppercase text-[var(--muted-foreground)]">
-                  SLUG (OPTIONAL — AUTO-GENERATED)
+                  SLUG (OPTIONAL - AUTO-GENERATED)
                 </label>
                 <input
                   type="text"

@@ -162,7 +162,7 @@ export default function GuessWhoAmIRoomPage() {
           description: result.correct
             ? `Identity confirmed: ${result.guessedOperatorName}`
             : result.eliminated
-              ? "0 lives left — Eliminated!"
+              ? "0 lives left - Eliminated!"
               : `${result.livesRemaining} lives remaining.`,
         });
       },

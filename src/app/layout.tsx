@@ -22,11 +22,11 @@ export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   applicationName: "KAL'SITE",
   title: {
-    default: "KAL'SITE — Arknights Games, Operators & Tools",
+    default: "KAL'SITE",
     template: "%s | KAL'SITE",
   },
   description:
-    "Arknights web hub: Guess Who Am I, Zoom Out, Who's That Operator, Operator index, and tools like Holemore (Weedy single push Highmore).",
+    "Unofficial fan-made web for Arknights mini-games and utilities.",
   keywords: [
     "Arknights",
     "Kal'site",
@@ -52,15 +52,15 @@ export const metadata: Metadata = {
     type: "website",
     url: "/",
     siteName: "KAL'SITE",
-    title: "Arknights Games, Operators & Tools",
+    title: "KAL'SITE",
     description:
-      "Guess Who Am I, Zoom Out, Who's That Operator, Operator index, and tools like Holemore (Weedy single push Highmore).",
+      "Unofficial fan-made web for Arknights mini-games and utilities.",
   },
   twitter: {
     card: "summary_large_image",
-    title: "KAL'SITE — Arknights Games, Operators & Tools",
+    title: "KAL'SITE",
     description:
-      "Guess Who Am I, Zoom Out, Who's That Operator, Operator index, and tools like Holemore (Weedy single push Highmore).",
+      "Unofficial fan-made web for Arknights mini-games and utilities.",
   },
 };
 
@@ -85,7 +85,7 @@ export default function RootLayout({
               name: "KAL'SITE",
               url: siteUrl,
               description:
-                "Arknights web hub for mini-games, Operator archive, and IS3 tactical tools.",
+                "Unofficial fan-made web for Arknights mini-games and utilities.",
             }),
           }}
         />

@@ -37,7 +37,7 @@ export default function ToolsPage() {
                     >
                         <Image
                             src="/is3-bg.webp"
-                            alt="Integrated Strategies — From Sea Blue to Deep Blue"
+                            alt="Integrated Strategies - From Sea Blue to Deep Blue"
                             fill
                             sizes="(max-width: 768px) 100vw, 50vw"
                             quality={90}

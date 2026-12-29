@@ -114,7 +114,7 @@ const FLOW_STEPS = [
     highlights: [
       "Active player has a per-turn question limit (default 1)",
       "Other players can chat, give clues, and quick-react anytime",
-      "No voice chat required—works great text-only or with Discord",
+      "No voice chat required & works great text-only or with Discord",
     ],
   },
   {
@@ -154,7 +154,7 @@ const FAQS = [
   },
   {
     q: "Do I need voice chat to play?",
-    a: "No. Yes/No voting, room chat, and quick reactions ([WARM], [COLD], [CLOSE!]) are built for text-first play—voice is optional.",
+    a: "No. Yes/No voting, room chat, and quick reactions ([WARM], [COLD], [CLOSE!]) are built for text-first play & voice is optional.",
   },
   {
     q: "What happens if someone joins mid-match?",
@@ -200,7 +200,7 @@ export function HowToPlayInteractive() {
       if (nextLives === 0) {
         setStatus("eliminated");
         setLastFeedback(
-          `Missed (${opt.name}). 0 lives left — your Operator was Kal'tsit.`,
+          `Missed (${opt.name}). 0 lives left - your Operator was Kal'tsit.`,
         );
       } else {
         setLastFeedback(
@@ -552,7 +552,7 @@ export function HowToPlayInteractive() {
         <div className="border border-[var(--border)] bg-[var(--card)] p-5 sm:p-6 grid md:grid-cols-12 gap-5 items-center">
           <div className="md:col-span-7 space-y-2.5">
             <h2 className="text-base sm:text-lg font-bold tracking-wide">
-              {activeStep.num} — {activeStep.title}
+              {activeStep.num} - {activeStep.title}
             </h2>
             <p className="text-xs sm:text-sm text-[var(--muted-foreground)] leading-relaxed">
               {activeStep.summary}
@@ -666,7 +666,7 @@ export function HowToPlayInteractive() {
                     <Eye className="h-3 w-3" /> SPECTATOR CHAT
                   </p>
                   <p className="text-[11px] text-[var(--muted-foreground)]">
-                    Private channel—players never see spectator messages.
+                    Private channel - players never see spectator messages.
                   </p>
                 </div>
                 <div className="flex gap-2 text-[10px] font-bold">

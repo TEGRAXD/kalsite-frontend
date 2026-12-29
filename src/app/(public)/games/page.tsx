@@ -12,23 +12,20 @@ import {
 } from "lucide-react";
 
 export const metadata: Metadata = {
-  title: "Arknights Web Games",
-  description:
-    "Play Arknights mini-games in the browser: Guess Who Am I (2–10 players), Zoom Out, and Who's That Operator silhouette challenge.",
+  title: "Games",
+  description: "Arknights mini-games on Kal'site.",
   alternates: {
     canonical: "/games",
   },
   openGraph: {
-    title: "Arknights Web Games — Guess Who Am I, Zoom Out & Silhouette",
-    description:
-      "Play Guess Who Am I with 2–10 friends or test Operator art knowledge solo in Zoom Out and Who's That Operator. No login required for solo modes.",
+    title: "Games",
+    description: "Arknights mini-games on Kal'site.",
     url: "/games",
   },
   twitter: {
     card: "summary_large_image",
-    title: "Arknights Web Games | KAL'SITE",
-    description:
-      "Play Guess Who Am I (2–10 players), Zoom Out, and Who's That Operator directly in the browser.",
+    title: "Games | KAL'SITE",
+    description: "Arknights mini-games on Kal'site.",
   },
 };
 
@@ -159,10 +156,6 @@ export default function GamesPage() {
 
               <div className="space-y-1">
                 <p className="text-xs text-[var(--muted-foreground)] leading-relaxed">
-                  {/* Guess the Operator from a single-color E1 or E2 silhouette.
-                Unlock hints if you get stuck — play Daily, Endless, or Custom
-                with no login required. */}
-
                   Guess the Operator from their silhouette.
                 </p>
               </div>

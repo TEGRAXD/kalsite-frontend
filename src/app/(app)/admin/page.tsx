@@ -407,7 +407,7 @@ export default function AdminDashboardPage() {
               TOTAL USERS
             </p>
             <p className="text-2xl font-bold tabular-nums mt-1">
-              {overview?.counts.users ?? "—"}
+              {overview?.counts.users ?? "-"}
             </p>
           </div>
           <Users className="h-5 w-5 text-[var(--primary)]" />
@@ -419,7 +419,7 @@ export default function AdminDashboardPage() {
               ACTIVE ROOMS
             </p>
             <p className="text-2xl font-bold tabular-nums mt-1">
-              {overview?.counts.activeRooms ?? "—"}
+              {overview?.counts.activeRooms ?? "-"}
             </p>
           </div>
           <Gamepad2 className="h-5 w-5 text-[var(--primary)]" />
@@ -431,7 +431,7 @@ export default function AdminDashboardPage() {
               TOTAL MATCHES
             </p>
             <p className="text-2xl font-bold tabular-nums mt-1">
-              {overview?.counts.totalMatches ?? "—"}
+              {overview?.counts.totalMatches ?? "-"}
             </p>
           </div>
           <History className="h-5 w-5 text-[var(--primary)]" />
@@ -443,7 +443,7 @@ export default function AdminDashboardPage() {
               ENABLED OPERATORS
             </p>
             <p className="text-2xl font-bold tabular-nums mt-1">
-              {overview?.counts.operators ?? "—"}
+              {overview?.counts.operators ?? "-"}
             </p>
           </div>
           <Database className="h-5 w-5 text-[var(--primary)]" />
@@ -455,7 +455,7 @@ export default function AdminDashboardPage() {
         <div className="p-4 border-b border-[var(--border)] flex flex-col md:flex-row md:items-center justify-between gap-3">
           <div>
             <h2 className="text-xs font-bold uppercase tracking-wider">
-              GUESS WHO AM I — MATCH HISTORY ({matchesTotal})
+              GUESS WHO AM I - MATCH HISTORY ({matchesTotal})
             </h2>
             <p className="text-[11px] text-[var(--muted-foreground)] mt-0.5">
               Inspect live and completed matches, assigned Operators, and game
@@ -473,11 +473,10 @@ export default function AdminDashboardPage() {
                     setMatchStatus(st);
                     setMatchOffset(0);
                   }}
-                  className={`px-2.5 h-9 text-[10px] font-bold uppercase tracking-wider transition-colors ${
-                    matchStatus === st
-                      ? "bg-[var(--primary)]/15 text-[var(--primary)]"
-                      : "text-[var(--muted-foreground)] hover:text-[var(--foreground)]"
-                  }`}
+                  className={`px-2.5 h-9 text-[10px] font-bold uppercase tracking-wider transition-colors ${matchStatus === st
+                    ? "bg-[var(--primary)]/15 text-[var(--primary)]"
+                    : "text-[var(--muted-foreground)] hover:text-[var(--foreground)]"
+                    }`}
                 >
                   {st}
                 </button>
@@ -524,11 +523,10 @@ export default function AdminDashboardPage() {
                       {m.roomName || "Unnamed Room"}
                     </span>
                     <span
-                      className={`px-1.5 py-0.5 text-[10px] font-bold uppercase border ${
-                        m.status === "active"
-                          ? "border-emerald-500/40 bg-emerald-500/10 text-emerald-400"
-                          : "border-[var(--border)] text-[var(--muted-foreground)]"
-                      }`}
+                      className={`px-1.5 py-0.5 text-[10px] font-bold uppercase border ${m.status === "active"
+                        ? "border-emerald-500/40 bg-emerald-500/10 text-emerald-400"
+                        : "border-[var(--border)] text-[var(--muted-foreground)]"
+                        }`}
                     >
                       {m.status}
                     </span>
@@ -879,13 +877,12 @@ export default function AdminDashboardPage() {
                                 {p.globalName || p.username}
                               </span>
                               <span
-                                className={`px-1.5 py-0.5 text-[10px] font-bold uppercase border shrink-0 ${
-                                  outcome === "SOLVED"
-                                    ? "border-emerald-500/40 bg-emerald-500/10 text-emerald-400"
-                                    : outcome === "ELIMINATED"
-                                      ? "border-rose-500/40 bg-rose-500/10 text-rose-400"
-                                      : "border-[var(--border)] text-[var(--muted-foreground)]"
-                                }`}
+                                className={`px-1.5 py-0.5 text-[10px] font-bold uppercase border shrink-0 ${outcome === "SOLVED"
+                                  ? "border-emerald-500/40 bg-emerald-500/10 text-emerald-400"
+                                  : outcome === "ELIMINATED"
+                                    ? "border-rose-500/40 bg-rose-500/10 text-rose-400"
+                                    : "border-[var(--border)] text-[var(--muted-foreground)]"
+                                  }`}
                               >
                                 {outcome}
                               </span>

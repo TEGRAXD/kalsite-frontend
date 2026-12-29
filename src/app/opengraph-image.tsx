@@ -3,7 +3,7 @@ import { join } from "node:path";
 import { ImageResponse } from "next/og";
 
 export const runtime = "nodejs";
-export const alt = "KAL'SITE — Arknights Mini-games, Operators & Tools";
+export const alt = "KAL'SITE · Arknights mini-games and utilities";
 export const size = {
   width: 1200,
   height: 630,

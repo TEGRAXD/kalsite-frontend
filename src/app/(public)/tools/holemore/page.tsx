@@ -6,22 +6,19 @@ import { resolveHolemoreVideos } from "@/features/tools/weedy-highmore/videos";
 
 export const metadata: Metadata = {
   title: "Holemore",
-  description:
-    "Weedy single-pushing Highmore timing calculator.",
+  description: "Weedy single-pushing Highmore timing calculator.",
   alternates: {
     canonical: "/tools/holemore",
   },
   openGraph: {
     title: "Holemore · Weedy single push Highmore",
-    description:
-      "Weedy single push Highmore timing calculator for IS3 Curse of Cognition, with difficulty, relics, Mod X SP checks, and stage map.",
+    description: "Weedy single-pushing Highmore timing calculator.",
     url: "/tools/holemore",
   },
   twitter: {
     card: "summary_large_image",
-    title: "Holemore · Weedy single push Highmore | KAL'SITE",
-    description:
-      "Weedy single push Highmore timing calculator.",
+    title: "Holemore | KAL'SITE",
+    description: "Weedy single-pushing Highmore timing calculator.",
   },
 };
 

@@ -725,7 +725,7 @@ export function OperatorDetailClient({
               </span>
             </div>
 
-            {/* ABSOLUTE FIXED-FRAME ARTWORK CANVAS — NEVER SHIFTS HEIGHT */}
+            {/* ABSOLUTE FIXED-FRAME ARTWORK CANVAS - NEVER SHIFTS HEIGHT */}
             <div
               className={`absolute top-0 bottom-0 right-0 left-9 sm:left-11 overflow-hidden flex items-center justify-center ${isDisabled ? "grayscale" : ""
                 }`}
@@ -741,7 +741,7 @@ export function OperatorDetailClient({
                 key={activeArt.imageUrl}
                 src={artFailed ? baseAvatar : activeArt.imageUrl}
                 crossOrigin="anonymous"
-                alt={`${op.name} — ${activeArt.title}`}
+                alt={`${op.name} - ${activeArt.title}`}
                 onLoad={(e) => {
                   setArtLoaded(true);
                   const extracted = extractPaletteFromImage(e.currentTarget);
@@ -940,7 +940,7 @@ export function OperatorDetailClient({
                   </div>
                 ) : (
                   <div className="h-10 w-10 border border-[var(--border)] bg-[var(--secondary)] flex items-center justify-center text-[10px] font-bold text-[var(--muted-foreground)]">
-                    —
+                    -
                   </div>
                 )}
                 <span className="text-[10px] font-bold tracking-wide truncate max-w-full">
@@ -963,11 +963,11 @@ export function OperatorDetailClient({
                   </div>
                 ) : (
                   <div className="h-10 w-10 border border-[var(--border)] bg-[var(--secondary)] flex items-center justify-center text-[10px] font-bold text-[var(--muted-foreground)]">
-                    —
+                    -
                   </div>
                 )}
                 <span className="text-[10px] font-bold tracking-wide truncate max-w-full">
-                  {op.faction || "—"}
+                  {op.faction || "-"}
                 </span>
               </div>
             </div>
@@ -980,7 +980,7 @@ export function OperatorDetailClient({
                     POSITION
                   </span>
                   <strong className="text-xs font-bold mt-0.5 block truncate">
-                    {op.position || "—"}
+                    {op.position || "-"}
                   </strong>
                 </div>
                 <div className="py-2.5 px-1">
@@ -990,7 +990,7 @@ export function OperatorDetailClient({
                   <strong className="text-xs font-bold tabular-nums mt-0.5 block">
                     {op.dpCost !== null && op.dpCost !== undefined
                       ? op.dpCost
-                      : "—"}
+                      : "-"}
                   </strong>
                 </div>
                 <div className="py-2.5 px-1">
@@ -1000,7 +1000,7 @@ export function OperatorDetailClient({
                   <strong className="text-xs font-bold tabular-nums mt-0.5 block">
                     {op.blockCount !== null && op.blockCount !== undefined
                       ? op.blockCount
-                      : "—"}
+                      : "-"}
                   </strong>
                 </div>
               </div>
@@ -1022,7 +1022,7 @@ export function OperatorDetailClient({
               )}
             </div>
 
-            {/* 3. ARTWORK & SKINS — TRUE 1:1 SQUARE PORTRAITS (NO CROPPING / NO OVERLAP) */}
+            {/* 3. ARTWORK & SKINS - TRUE 1:1 SQUARE PORTRAITS (NO CROPPING / NO OVERLAP) */}
             <div className="p-3.5 border-b border-[var(--border)] space-y-2 shrink-0">
               <div className="flex items-center justify-between text-[10px] uppercase tracking-widest text-[var(--muted-foreground)]">
                 <span>ARTWORK &amp; SKINS</span>
@@ -1110,15 +1110,15 @@ export function OperatorDetailClient({
 
               <dl className="grid grid-cols-2 gap-2 text-xs">
                 {[
-                  { label: "BIRTHPLACE", value: op.birthplace || "—" },
-                  { label: "RACE", value: op.race || "—" },
-                  { label: "GENDER", value: op.gender || "—" },
+                  { label: "BIRTHPLACE", value: op.birthplace || "-" },
+                  { label: "RACE", value: op.race || "-" },
+                  { label: "GENDER", value: op.gender || "-" },
                   {
                     label: "HEIGHT",
                     value:
                       op.height !== null && op.height !== undefined
                         ? `${op.height} cm`
-                        : "—",
+                        : "-",
                   },
                   ...(activeArt.isSkin &&
                     op.illustrator &&
@@ -1207,7 +1207,7 @@ export function OperatorDetailClient({
 
             <img
               src={artFailed ? baseAvatar : activeArt.imageUrl}
-              alt={`${op.name} — ${activeArt.title}`}
+              alt={`${op.name} - ${activeArt.title}`}
               className="max-h-full max-w-full object-contain select-none"
             />
 

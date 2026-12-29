@@ -491,8 +491,7 @@ export function StageMap({
         <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-[var(--border)]/70 text-[11px] text-[var(--muted-foreground)]">
           {isBlockFallback ? (
             <span>
-              Track hidden in block mode — hold Highmore on D10 with a ground
-              blocker until skill is ready.
+              Track hidden in block mode.
             </span>
           ) : (
             <div className="flex flex-wrap items-center gap-x-4 gap-y-1">

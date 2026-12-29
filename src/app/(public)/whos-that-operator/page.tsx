@@ -4,22 +4,19 @@ import { SoloArtGame } from "@/features/solo/SoloArtGame";
 
 export const metadata: Metadata = {
   title: "Who's That Operator?",
-  description:
-    "Guess the Arknights Operator from their E1 or E2 silhouette. Daily, Endless, and Custom modes, no login required.",
+  description: "Guess the Arknights operator from their silhouette.",
   alternates: {
     canonical: "/whos-that-operator",
   },
   openGraph: {
     title: "Who's That Operator?",
-    description:
-      "Guess the Arknights Operator from their E1 or E2 silhouette. Daily, Endless, and Custom modes, no login required.",
+    description: "Guess the Arknights operator from their silhouette.",
     url: "/whos-that-operator",
   },
   twitter: {
     card: "summary_large_image",
     title: "Who's That Operator? | KAL'SITE",
-    description:
-      "Guess the Arknights Operator from their E1 or E2 silhouette. Daily, Endless, and Custom modes, no login required.",
+    description: "Guess the Arknights operator from their silhouette.",
   },
 };
 
